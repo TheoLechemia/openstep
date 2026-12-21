@@ -17,8 +17,6 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - openstep-net
     healthcheck:
       test:
         [
@@ -45,8 +43,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      - openstep-net
 
   # ── Angular frontend (nginx in prod / ng serve in dev) ────────────────────
   frontend:
@@ -58,14 +54,7 @@ services:
       APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
       API_ENDPOINT: ${API_ENDPOINT:-/api}
       APP_NAME: ${APP_NAME:-OpenStep}
-    networks:
-      - openstep-net
 
 # ── Named volumes ──────────────────────────────────────────────────────────
 volumes:
   postgres_data:
-
-# ── Networks ────────────────────────────────────────────────────────────────
-networks:
-  openstep-net:
-    driver: bridge
