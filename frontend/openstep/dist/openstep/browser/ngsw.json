@@ -1,0 +1,148 @@
+{
+  "configVersion": 1,
+  "timestamp": 1797848489415,
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/favicon.ico",
+        "/index.html",
+        "/main-A7RT5TYV.js",
+        "/manifest.webmanifest",
+        "/polyfills-SCHOHYNV.js",
+        "/scripts-JBCGHAY7.js",
+        "/styles-WBPAZ5UK.css"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/assets/layers-2x.png",
+        "/assets/layers.png",
+        "/assets/marker-icon-2x.png",
+        "/assets/marker-icon.png",
+        "/assets/marker-shadow.png",
+        "/icons/apple-touch-icon.png",
+        "/icons/favicon-16x16.png",
+        "/icons/favicon-32x32.png",
+        "/icons/favicon-48x48.png",
+        "/icons/icon-128x128.png",
+        "/icons/icon-144x144.png",
+        "/icons/icon-152x152.png",
+        "/icons/icon-192x192.png",
+        "/icons/icon-384x384.png",
+        "/icons/icon-512x512.png",
+        "/icons/icon-72x72.png",
+        "/icons/icon-96x96.png",
+        "/icons/icon-maskable-192x192.png",
+        "/icons/icon-maskable-512x512.png",
+        "/icons/icon-maskable.svg",
+        "/icons/icon.svg",
+        "/marker-icon-2x.png",
+        "/marker-icon.png",
+        "/marker-shadow.png"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "runtime-config",
+      "patterns": [
+        "\\/config\\/config\\.json"
+      ],
+      "strategy": "freshness",
+      "maxSize": 1,
+      "maxAge": 2592000000,
+      "timeoutMs": 5000,
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "version": 1
+    }
+  ],
+  "hashTable": {
+    "/assets/layers-2x.png": "152a162333e46d24f9d89f566312fc0c64011dee",
+    "/assets/layers.png": "c9e7528e491a39232ba24a2706c6c739d6fb0f06",
+    "/assets/marker-icon-2x.png": "cf3a536596b1f58e0ac805404183c8e6d6bdacb5",
+    "/assets/marker-icon.png": "60a90bcbb2b42b7ddb4556db94eb7c1084b0e5da",
+    "/assets/marker-shadow.png": "7b6a8df63930381e96604e705168d0527d6b82bc",
+    "/favicon.ico": "cdb95b1a0fd386be924587e05d36b571a003d3fc",
+    "/icons/apple-touch-icon.png": "e5259bc712ce8b68dd65b1af72c231462eab69a4",
+    "/icons/favicon-16x16.png": "c93943bb9653e6da613109486f401fd57b20b3d3",
+    "/icons/favicon-32x32.png": "5bb933402752ab7e0c93ccf239995fb068201cd2",
+    "/icons/favicon-48x48.png": "cc639113d28d56d997fb5a9e8d28a2fb61eed26b",
+    "/icons/icon-128x128.png": "11533c740a9844f2c0cbe41351119e4af097c18c",
+    "/icons/icon-144x144.png": "e7f6fd0b31700c6e1389ef9c5a4b7f8be6eb5e41",
+    "/icons/icon-152x152.png": "029c012ee6b7551fa28e82b7527f093f56447348",
+    "/icons/icon-192x192.png": "73b9ba22ff7d47ddbf7184ba8a3fd31b8c8f0913",
+    "/icons/icon-384x384.png": "b3de7d75e91410efa9c8c2509e43d29c0ce403cf",
+    "/icons/icon-512x512.png": "aa1ed5badc506c932886ac1e140bd8da4907b284",
+    "/icons/icon-72x72.png": "5021e2e1b0e66b91fdff377dd9468373868f479e",
+    "/icons/icon-96x96.png": "312dc64aeaabde06e886d7535c7fb31253abf1f6",
+    "/icons/icon-maskable-192x192.png": "55c0c7bdbad0b08bfc550a58db27cc6a9c9c9339",
+    "/icons/icon-maskable-512x512.png": "51e9185864118a494229f523a985fba8b4840c1e",
+    "/icons/icon-maskable.svg": "25c2e60d50e8816ea96a8eb61273f86745c1bbaa",
+    "/icons/icon.svg": "2f6f500178d387e61ddc4f922dfc6560d664b239",
+    "/index.html": "15c75599d60214104167d51b3f92f0c422c32652",
+    "/main-A7RT5TYV.js": "7379bba78e7645dd275c9cabf579c4f6d26b94ff",
+    "/manifest.webmanifest": "d81ebdbf8502bc2bd342dd11a740f0214c034eeb",
+    "/marker-icon-2x.png": "cf3a536596b1f58e0ac805404183c8e6d6bdacb5",
+    "/marker-icon.png": "60a90bcbb2b42b7ddb4556db94eb7c1084b0e5da",
+    "/marker-shadow.png": "7b6a8df63930381e96604e705168d0527d6b82bc",
+    "/polyfills-SCHOHYNV.js": "d45c76c5960bab3ace7fd6d211b9579456241f8a",
+    "/scripts-JBCGHAY7.js": "56ac89c39290075284e926bb1c86dc98d9739cf6",
+    "/styles-WBPAZ5UK.css": "3284c4d16c94f365e0a7dc76d2e22854d63c9588"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/api\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/admin\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/tinymce\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/static\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/media\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
