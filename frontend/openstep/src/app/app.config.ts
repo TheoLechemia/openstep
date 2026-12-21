@@ -1,4 +1,5 @@
-import { APP_INITIALIZER, importProvidersFrom } from '@angular/core';
+import { APP_INITIALIZER, importProvidersFrom, isDevMode } from '@angular/core';
+import { provideServiceWorker } from '@angular/service-worker';
 
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
@@ -19,6 +20,11 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     importProvidersFrom(MatNativeDateModule),
     provideHttpClient(withInterceptors([authInterceptor])),
+    // PWA: service worker only in production builds (needs HTTPS or localhost)
+    provideServiceWorker('ngsw-worker.js', {
+      enabled: !isDevMode(),
+      registrationStrategy: 'registerWhenStable:30000',
+    }),
     {
       provide: APP_INITIALIZER,
       multi: true,
