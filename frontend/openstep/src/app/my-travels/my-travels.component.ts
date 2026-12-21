@@ -63,6 +63,21 @@ export class MyTravelsComponent implements OnInit {
     });
   }
 
+  openEditTravel(travel: any): void {
+    const ref = this._dialog.open(CreateTravelDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: { travel },
+    });
+    ref.afterClosed().subscribe(updated => {
+      if (updated) {
+        // PATCH response has no steps: merge to keep them on the card.
+        Object.assign(travel, updated);
+        this._snackbar.open('Voyage mis à jour', undefined, { duration: 2000 });
+      }
+    });
+  }
+
   copyShareLink(travel: any): void {
     const url = `${window.location.origin}${window.location.pathname}#/travel/${travel.uuid}`;
     navigator.clipboard.writeText(url).then(() => {

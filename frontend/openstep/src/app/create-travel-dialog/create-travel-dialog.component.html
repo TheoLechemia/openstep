@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Nouveau voyage</h2>
+<h2 mat-dialog-title>{{ isEdit ? 'Modifier le voyage' : 'Nouveau voyage' }}</h2>
 
 <mat-dialog-content>
   <mat-form-field appearance="outline" class="full-width">
@@ -36,7 +36,7 @@
         <span class="change-photo">Changer la photo</span>
       } @else {
         <mat-icon class="upload-icon">add_photo_alternate</mat-icon>
-        <span>Ajouter une photo de couverture *</span>
+        <span>Ajouter une photo de couverture{{ isEdit ? '' : ' *' }}</span>
       }
       <input type="file" accept="image/*" (change)="onPhotoSelected($event)" hidden>
     </label>
@@ -53,7 +53,7 @@
     @if (loading) {
       <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
     } @else {
-      Créer le voyage
+      {{ isEdit ? 'Enregistrer' : 'Créer le voyage' }}
     }
   </button>
 </mat-dialog-actions>

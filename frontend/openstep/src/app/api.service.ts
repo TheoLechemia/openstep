@@ -28,6 +28,10 @@ export class ApiService {
     return this._http.post<any>(`${this.configService.config.API_ENDPOINT}/travels/`, data);
   }
 
+  updateTravel(uuidTravel: string, data: FormData): Observable<any> {
+    return this._http.patch<any>(`${this.configService.config.API_ENDPOINT}/travels/${uuidTravel}/`, data);
+  }
+
   getStep(idStep: number): Observable<any> {
     return this._http.get<any>(`${this.configService.config.API_ENDPOINT}/steps/${idStep}/`)
   }

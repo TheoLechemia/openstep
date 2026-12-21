@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
@@ -42,7 +42,23 @@ export class CreateTravelDialogComponent {
   loading = false;
   error = '';
 
-  constructor(private _api: ApiService, private _dialogRef: MatDialogRef<CreateTravelDialogComponent>) {}
+  /** Travel being edited; null when creating a new one. */
+  readonly travel: any = inject(MAT_DIALOG_DATA, { optional: true })?.travel ?? null;
+
+  get isEdit(): boolean {
+    return !!this.travel;
+  }
+
+  constructor(private _api: ApiService, private _dialogRef: MatDialogRef<CreateTravelDialogComponent>) {
+    if (this.travel) {
+      this.name = this.travel.name ?? '';
+      this.description = this.travel.description ?? '';
+      this.startDate = this.parseDate(this.travel.start_date);
+      this.endDate = this.parseDate(this.travel.end_date);
+      this.isPublic = !!this.travel.is_public;
+      this.photoPreview = this.travel.main_photo ?? null;
+    }
+  }
 
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -55,7 +71,7 @@ export class CreateTravelDialogComponent {
   }
 
   submit(): void {
-    if (!this.name || !this.startDate || !this.photo) {
+    if (!this.name || !this.startDate || (!this.photo && !this.isEdit)) {
       this.error = 'Name, start date and media are mandatory.';
       return;
     }
@@ -65,23 +81,40 @@ export class CreateTravelDialogComponent {
     fd.append('name', this.name);
     fd.append('description', this.description);
     fd.append('start_date', this.formatDate(this.startDate));
-    if (this.endDate) fd.append('end_date', this.formatDate(this.endDate));
+    if (this.endDate) {
+      fd.append('end_date', this.formatDate(this.endDate));
+    } else if (this.isEdit) {
+      fd.append('end_date', ''); // clears the end date
+    }
     fd.append('is_public', String(this.isPublic));
-    fd.append('main_photo', this.photo);
+    if (this.photo) fd.append('main_photo', this.photo);
 
-    this._api.createTravel(fd).subscribe({
+    const request$ = this.isEdit
+      ? this._api.updateTravel(this.travel.uuid, fd)
+      : this._api.createTravel(fd);
+
+    request$.subscribe({
       next: (travel) => {
         this.loading = false;
         this._dialogRef.close(travel);
       },
       error: (err) => {
         this.loading = false;
-        this.error = JSON.stringify(err.error) || 'Erreur lors de la création.';
+        this.error = JSON.stringify(err.error) || (this.isEdit ? 'Erreur lors de la modification.' : 'Erreur lors de la création.');
       },
     });
   }
 
+  /** Formats with local date parts: toISOString() would shift the day in UTC+ timezones. */
   private formatDate(d: Date): string {
-    return d.toISOString().split('T')[0];
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  /** Parses 'YYYY-MM-DD' as a local date (new Date('YYYY-MM-DD') would be UTC midnight). */
+  private parseDate(value: string | null | undefined): Date | null {
+    if (!value) return null;
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
   }
 }

@@ -46,6 +46,9 @@
             <button mat-button [routerLink]="['/travel', travel.uuid]">
               <mat-icon>open_in_new</mat-icon> See
             </button>
+            <button mat-button (click)="openEditTravel(travel)">
+              <mat-icon>edit</mat-icon> Edit
+            </button>
             <button mat-button (click)="copyShareLink(travel)">
               <mat-icon>share</mat-icon> Share
             </button>
