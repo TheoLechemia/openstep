@@ -1,16 +1,27 @@
 <div id="map-container">
     <div id="travel-container">
         <mat-card id="travel-card">
-            <img class="travel-img" style="height: 80%;" #img mat-card-image src="{{travel.main_photo}}" alt="">
-            <div class="inner-card ">
-                <span  class="icon-text bold" >
-                    <mat-icon>explore</mat-icon>
-                    {{travel.name}} <br>
+            <div class="travel-cover"
+                 [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null">
+                <span class="step-badge">
+                    <mat-icon>place</mat-icon>
+                    {{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}
                 </span>
-                <span class="icon-text text-muted">
-                    <mat-icon>edit</mat-icon>
-                    {{travel.description}}
-                </span>
+                <h3 class="travel-title">{{ travel.name }}</h3>
+            </div>
+            <div class="travel-body">
+                @if (travel.start_date) {
+                    <div class="travel-dates">
+                        <mat-icon>calendar_month</mat-icon>
+                        {{ travel.start_date | date: 'dd MMM yyyy' }}
+                        @if (travel.end_date) {
+                            → {{ travel.end_date | date: 'dd MMM yyyy' }}
+                        }
+                    </div>
+                }
+                @if (travel.description) {
+                    <p class="travel-desc">{{ travel.description }}</p>
+                }
             </div>
         </mat-card>
     </div>
@@ -19,47 +30,66 @@
 </div>
     
 
+<div id="caroussel-container">
+  @if (!atStart) {
+    <button mat-flat-button class="nav-arrow nav-arrow--start" aria-label="Go to first step" (click)="goToStart()">
+      <mat-icon>keyboard_double_arrow_left</mat-icon>
+    </button>
+  }
+  @if (!atEnd) {
+    <button mat-flat-button class="nav-arrow nav-arrow--end" aria-label="Go to last step" (click)="goToEnd()">
+      <mat-icon>keyboard_double_arrow_right</mat-icon>
+    </button>
+  }
+
   <swiper-container 
     init="false"
-    id="caroussel-container" 
-    class="mySwiper" 
+    class="mySwiper height-100" 
     >
 
 
     @for (step of nonPositionelSteps; track step.id) {
-        <swiper-slide class="height-100 ">
-            <mat-card class="step-card height-100 width-100" [class.card-unpublished]="!step.properties.published" >
-                <img class="step-img"  (click)="goToDetail(step.id)" #img mat-card-image src="{{step.properties.first_image?.src}}" alt="">
-                <div class="float-info">
-                    <div (click)="goToDetail(step.id)"  class="info-overlay">
-                        <h4> {{step.properties.name}} </h4>
-                        <span> {{step.properties.country}}  </span>
-
+        <swiper-slide class="height-100">
+            <mat-card class="step-card height-100 width-100" [class.card-unpublished]="!step.properties.published"
+                      (click)="goToDetail(step.id)">
+                <div class="step-cover"
+                     [style.background-image]="step.properties.first_image?.src ? 'url(' + step.properties.first_image.src + ')' : null">
+                    <div class="step-top">
+                        <div class="step-badges">
+                            @if (step.properties.day_of_travel != null) {
+                                <span class="step-badge">Day {{ step.properties.day_of_travel }}</span>
+                            }
+                            @if (!step.properties.published) {
+                                <span class="step-badge step-badge--draft">
+                                    <mat-icon>visibility_off</mat-icon> Draft
+                                </span>
+                            }
+                        </div>
+                        <div class="step-actions" (click)="$event.stopPropagation()">
+                            <button mat-flat-button class="icon-btn" aria-label="Show on map"
+                                    (click)="mapService.zoomOnLayer(step.id)">
+                                <mat-icon>map</mat-icon>
+                            </button>
+                            @if (isOwner) {
+                                <button mat-flat-button class="icon-btn" aria-label="Edit step"
+                                        (click)="openEditStep(step)">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    <div class="step-info">
+                        <h4 class="step-title">{{ step.properties.name }}</h4>
+                        <div class="step-meta">
+                            @if (step.properties.country) {
+                                <span><mat-icon>place</mat-icon>{{ step.properties.country }}</span>
+                            }
+                            <span><mat-icon>calendar_month</mat-icon>{{ step.properties.date | date: 'dd MMM yyyy' }}</span>
+                            <span class="hide-mobile"><mat-icon>photo_camera</mat-icon>{{ step.properties.medias.length }}</span>
+                            <span class="hide-mobile"><mat-icon>chat</mat-icon>{{ step.properties.comments.length }}</span>
+                        </div>
                     </div>
                 </div>
-
-                <mat-card-actions [class.card-unpublished]="!step.properties.published" class="card-action">
-                    <span id="nb-comments" class="me-4 size">
-                        <mat-icon [inline]="true">chat</mat-icon> <span class="text-muted"> {{step.properties.comments.length}} </span> 
-                    </span>
-                    <span id="nb-photos" class="me-4 size">
-                        <mat-icon [inline]="true" >photo_camera</mat-icon> <span class="text-muted"> {{step.properties.medias.length}} </span> 
-                    </span>
-                    <span class="me-4 size">
-                        <mat-icon [inline]="true" >calendar_month</mat-icon> <span class="text-muted"> {{step.properties.date  |date: 'dd MMM yyyy' }} </span> 
-                    </span>
-
-                    <button (click)="mapService.zoomOnLayer(step.id)" mat-mini-fab class="" >
-                        <mat-icon  >map</mat-icon>
-                    </button>
-                                        @if (isOwner) {
-                                            <button (click)="openEditStep(step)" mat-mini-fab class="ms-2">
-                                                <mat-icon>edit</mat-icon>
-                                            </button>
-                                        }
-                    <button style="display: none;"  mat-flat-button>  test</button>
-                </mat-card-actions>
-                    
             </mat-card>
         </swiper-slide>
     }
@@ -76,6 +106,7 @@
 
 
 </swiper-container>
+</div>
 
 
 <div>

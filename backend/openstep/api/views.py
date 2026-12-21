@@ -30,7 +30,7 @@ class MediaSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Media
-        fields = ('id', 'src', "thumb", "caption", "media_type")
+        fields = ('id', 'src', "thumb", "caption", "media_type", "width", "height")
 
     def _absolute_url(self, url):
         if not url:

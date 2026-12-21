@@ -43,17 +43,17 @@
             </div>
           </mat-card-content>
           <mat-card-actions (click)="$event.stopPropagation()">
-            <button mat-button [routerLink]="['/travel', travel.uuid]">
-              <mat-icon>open_in_new</mat-icon> See
+            <button mat-button [routerLink]="['/travel', travel.uuid]" aria-label="See">
+              <mat-icon>open_in_new</mat-icon> <span class="btn-label">See</span>
             </button>
-            <button mat-button (click)="openEditTravel(travel)">
-              <mat-icon>edit</mat-icon> Edit
+            <button mat-button (click)="openEditTravel(travel)" aria-label="Edit">
+              <mat-icon>edit</mat-icon> <span class="btn-label">Edit</span>
             </button>
-            <button mat-button (click)="copyShareLink(travel)">
-              <mat-icon>share</mat-icon> Share
+            <button mat-button (click)="copyShareLink(travel)" aria-label="Share">
+              <mat-icon>share</mat-icon> <span class="btn-label">Share</span>
             </button>
-            <button mat-button (click)="openAddStep(travel)">
-              <mat-icon>add</mat-icon> Add a step
+            <button mat-button (click)="openAddStep(travel)" aria-label="Add a step">
+              <mat-icon>add</mat-icon> <span class="btn-label">Add a step</span>
             </button>
           </mat-card-actions>
         </mat-card>

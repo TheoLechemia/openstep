@@ -31,7 +31,10 @@ export class TravelDetailComponent implements AfterViewInit {
   constructor(private _api: ApiService, private _router : Router, public mapService: MapService, 
     private travelService : TravelService, public auth: AuthService,
     private _stepDialog: StepDialogService, private _cdr: ChangeDetectorRef) {}
-  @ViewChild('slider') slider: ElementRef;
+  /** Carousel position, to hide the "go to start / end" arrows at the edges. */
+  public atStart = true;
+  public atEnd = true;
+  private _swiper: any;
   public travel: any = {}
   public nonPositionelSteps = []
   public steps: Array<any>;
@@ -75,6 +78,7 @@ export class TravelDetailComponent implements AfterViewInit {
       if (swiperEl.swiper) {
         // Already initialized: just update so it recalculates slide widths
         swiperEl.swiper.update();
+        this.syncEdges();
       } else {
         const swiperParams = {
           gridRow: 1,
@@ -93,6 +97,9 @@ export class TravelDetailComponent implements AfterViewInit {
 
         Object.assign(swiperEl, swiperParams);
         swiperEl.initialize();
+        this._swiper = swiperEl.swiper;
+        this._swiper.on('fromEdge reachBeginning reachEnd update', () => this.syncEdges());
+        this.syncEdges();
       }
     })
   }
@@ -149,12 +156,19 @@ export class TravelDetailComponent implements AfterViewInit {
     return marker;
   }
 
+  goToStart(): void {
+    this._swiper?.slideTo(0);
+  }
 
-  moove(pixel:number) {
-    this.slider.nativeElement.scrollBy({
-      left: pixel,
-      behavior: 'smooth',
-    });
+  goToEnd(): void {
+    this._swiper?.slideTo(this._swiper.slides.length - 1);
+  }
+
+  private syncEdges(): void {
+    if (!this._swiper) return;
+    this.atStart = this._swiper.isBeginning;
+    this.atEnd = this._swiper.isEnd;
+    this._cdr.detectChanges();
   }
 
 }

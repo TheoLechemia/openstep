@@ -7,9 +7,10 @@
             <app-map [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)" (layerLoaded)="zoomOnLayer()" ></app-map>
         </div>
         <div class="col-12 col-md-5 order-md-1 height-100" id="detail-container">
-            <div class="">
-                <a [routerLink]="['/travel', travelService.travel?.uuid]">
-                     <small class="me-2 p-2 mt-2 primary-color">  {{travelService.travel?.name}} </small>
+            <div class="back-row">
+                <a class="back-link" [routerLink]="['/travel', travelService.travel?.uuid]">
+                    <mat-icon>arrow_back</mat-icon>
+                    <span>{{ travelService.travel?.name }}</span>
                 </a>
             </div>
 
@@ -33,27 +34,33 @@
                                 <mat-icon class="me-1">caflendar_month</mat-icon>
                                 <span> Day {{step.properties.day_of_travel}} - {{step.properties.date  |date: 'dd MMM yyyy' }} </span>
                             </span>
+                            @if (isOwner) {
+                                <div>
+                                    <button mat-flat-button class="edit-step-btn" (click)="openEditStep()">
+                                        <mat-icon>edit</mat-icon> Edit
+                                    </button>
+                                </div>
+                            }
                             <p class="mt-2 desc" style="white-space: pre-line" [innerHTML]="step.properties.description" >
                             <p style="display: none;">medias</p>
                         </div>
-                        <!-- No loop no working... -->
-                        <carousel class="caroussel" [interval]="1500000000">
-                            @for(media of step.properties.medias; track media.id) {
-                                <slide style="cursor: pointer;">
-                                    @if(media.caption) {
-                                        <div class="caption">
-                                            {{media.caption}}
-                                        </div>
-                                    }
-                                    @if (media.media_type === 'video') {
-                                        <video [src]="media.src" controls style="display: block; width: 100%;"></video>
-                                    } @else {
-                                        <img src="{{media.src}}" (click)="open(media)" style="display: block; width: 100%;">
-                                    }
-                                </slide>
-                            }
-
-                        </carousel>
+                        @if (step.properties.medias.length) {
+                            <div class="media-grid count-{{ mediaExpanded ? 'all' : (step.properties.medias.length > 4 ? 4 : step.properties.medias.length) }}">
+                                @for (media of visibleMedias; track media.id; let i = $index) {
+                                    <div #tile class="media-tile" (click)="onTileClick(media, i, tile)">
+                                        @if (media.media_type === 'video') {
+                                            <video [src]="media.src" preload="metadata" muted playsinline></video>
+                                            <span class="play-overlay"><mat-icon>play_arrow</mat-icon></span>
+                                        } @else {
+                                            <img [src]="media.thumb || media.src" [alt]="media.caption || ''" [attr.data-media-id]="media.id" loading="lazy">
+                                        }
+                                        @if (i === 3 && hiddenMediaCount > 0) {
+                                            <span class="more-overlay">+{{ hiddenMediaCount }}</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
                         <div class="description-padding" >
 
                             <mat-divider class="mt-4 mb-4 ps-1"></mat-divider>
@@ -83,26 +90,20 @@
                                     Leave a comment
                                 </h6>
 
-                                <mat-form-field class="w-100 comment-field" appearance="outline">
-                                    <mat-label>Your comment</mat-label>
-                                    <mat-icon matPrefix>comment</mat-icon>
-                                    <textarea [(ngModel)]="commentMessage" matInput ></textarea>
+                                <mat-form-field class="w-100 comment-field" appearance="outline" subscriptSizing="dynamic">
+                                    <textarea [(ngModel)]="commentMessage" matInput rows="2"
+                                              placeholder="Your comment" aria-label="Your comment"></textarea>
                                 </mat-form-field>
 
-                                <mat-form-field class="from-field-prominent" appearance="outline">
-                                    <mat-label>Your name</mat-label>
-                                    <mat-icon matPrefix>person_outline</mat-icon>
-                                    <input type="text" [(ngModel)]="commentFrom" matInput />
-                                    <mat-hint>Optional — leave empty to stay anonymous</mat-hint>
-                                </mat-form-field>
-
-                                <div class="d-flex justify-content-end">
-                                    <!-- <button (click)="addComment()" matMiniFab aria-label="Send comment">
+                                <div class="comment-form-footer">
+                                    <mat-form-field class="from-field-small" appearance="outline" subscriptSizing="dynamic">
+                                        <mat-icon matPrefix>person_outline</mat-icon>
+                                        <input type="text" [(ngModel)]="commentFrom" matInput
+                                               placeholder="Your name (optional)" aria-label="Your name (optional)" />
+                                    </mat-form-field>
+                                    <button (click)="addComment()" mat-mini-fab aria-label="Send comment">
                                         <mat-icon>send</mat-icon>
-                                    </button> -->
-                                        <button (click)="addComment()" class="ms-2 col-2 mt-3" mat-mini-fab aria-label="Example icon button with a home icon">
-                                    <mat-icon>send</mat-icon>
-                                  </button>
+                                    </button>
                                 </div>
                             </div>
 

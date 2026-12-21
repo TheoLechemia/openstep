@@ -102,3 +102,18 @@
     color: #2e7d32;
   }
 }
+
+// Mobile: icon-only card actions
+@media (max-width: 767px) {
+  .travel-card mat-card-actions {
+    justify-content: space-around;
+
+    .btn-label {
+      display: none;
+    }
+
+    .mat-icon {
+      margin: 0;
+    }
+  }
+}

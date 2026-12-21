@@ -4,14 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import {  CommonModule, DatePipe } from '@angular/common';
 import * as L from "leaflet"
-import { LightboxModule } from 'ngx-lightbox';
-import { Lightbox } from 'ngx-lightbox';
+import PhotoSwipe from 'photoswipe';
 
 
 import {
   MatDialog,
 } from '@angular/material/dialog';
-import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { ApiService } from '../api.service';
 import { MapComponent } from '../map/map.component';
 import { MapService } from '../map.service';
@@ -26,6 +24,8 @@ import { filter } from 'rxjs';
 import { SwiperContainer } from 'swiper/element';
 import { Swiper } from 'swiper/types';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { AuthService } from '../auth.service';
+import { StepDialogService } from '../step-dialog.service';
 
 
 
@@ -33,7 +33,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 @Component({
   selector: 'app-step-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, FormsModule, MatSuffix, MatInputModule,MatListModule, MatFormFieldModule, MapComponent, MatDivider, CarouselModule, LightboxModule, MatButtonModule, DatePipe,  MatIcon, CommonModule, MatProgressSpinnerModule],
+  imports: [RouterLink, DatePipe, FormsModule, MatSuffix, MatInputModule,MatListModule, MatFormFieldModule, MapComponent, MatDivider, MatButtonModule, DatePipe,  MatIcon, CommonModule, MatProgressSpinnerModule],
   templateUrl: './step-detail.component.html',
   styleUrl: './step-detail.component.scss',
   providers: [MapService],
@@ -41,16 +41,20 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 })
 export class StepDetailComponent implements AfterViewInit  {
-  constructor(private _api: ApiService, private _router: Router,   private _route: ActivatedRoute, private _lightbox: Lightbox, private _mapService: MapService,  public travelService: TravelService, private _cd: ChangeDetectorRef) {}
+  constructor(private _api: ApiService, private _router: Router,   private _route: ActivatedRoute, private _mapService: MapService,  public travelService: TravelService, private _cd: ChangeDetectorRef) {}
   public steps: Array<any> = [];
   public step: any;
   public idStep_: number;
   public uuidTravel: string;
   public currentIdtravel: number;
   readonly dialog = inject(MatDialog);
+  private _auth = inject(AuthService);
+  private _stepDialog = inject(StepDialogService);
   public commentMessage: string;
   public commentFrom: string;
   public stepIndexInTravel: number;
+  /** Media grid shows 4 tiles max (X / Bluesky style) until "+N" is clicked. */
+  public mediaExpanded = false;
   @ViewChild('swiperRef')
   swiperRef: ElementRef | undefined;
   swiper?: Swiper;
@@ -102,6 +106,7 @@ export class StepDetailComponent implements AfterViewInit  {
   }
 
   setStepsAndStep(travel, idStep) {
+      this.mediaExpanded = false;
       this.stepIndexInTravel = travel.steps.features.map(step => step.id).indexOf(idStep) | 0;
       this.steps = travel.steps.features;
       this.step = travel.steps.features.find(step => {
@@ -116,6 +121,20 @@ export class StepDetailComponent implements AfterViewInit  {
           this._mapService.zoomOnLayer(this.idStep_, 15);
 
       }, 200)
+  }
+
+  get isOwner(): boolean {
+    const user = this._auth.user;
+    const owners = this.travelService.travel?.owners;
+    return !!user && !!owners && owners.includes(user.id);
+  }
+
+  openEditStep(): void {
+    this._stepDialog.openEditStep(this.travelService.travel, this.step).subscribe(travel => {
+      this.travelService.setTravel(travel);
+      this.steps = travel.steps.features;
+      this.step = this.steps.find(step => step.id == this.idStep_);
+    });
   }
 
   goToStep(idStep) {
@@ -133,16 +152,109 @@ export class StepDetailComponent implements AfterViewInit  {
     return marker;
   }
 
-  open(media) {
-    // ngx-lightbox n'affiche que des images : on construit un album d'images seules
-    // et on retrouve l'index du média cliqué dans cette liste filtrée.
-    const images = this.step.properties.medias.filter(
-      (m) => m.media_type !== 'video'
-    );
-    const index = images.indexOf(media);
-    this._lightbox.open(images, index);
+  get visibleMedias(): any[] {
+    const medias = this.step?.properties.medias ?? [];
+    return this.mediaExpanded ? medias : medias.slice(0, 4);
   }
 
+  get hiddenMediaCount(): number {
+    const total = this.step?.properties.medias.length ?? 0;
+    return this.mediaExpanded ? 0 : Math.max(0, total - 4);
+  }
+
+  onTileClick(media: any, index: number, tile: HTMLElement): void {
+    if (index === 3 && this.hiddenMediaCount > 0) {
+      this.mediaExpanded = true;
+      return;
+    }
+    if (media.media_type === 'video') {
+      this.openVideoFullscreen(tile.querySelector('video'));
+    } else {
+      this.open(media);
+    }
+  }
+
+  /** Plays a video tile in native fullscreen; back to a muted thumbnail on exit. */
+  private openVideoFullscreen(video: HTMLVideoElement | null): void {
+    if (!video) return;
+    const reset = () => {
+      if (document.fullscreenElement === video) return;
+      video.pause();
+      video.controls = false;
+      video.muted = true;
+      document.removeEventListener('fullscreenchange', reset);
+      video.removeEventListener('webkitendfullscreen', reset);
+    };
+    video.controls = true;
+    video.muted = false;
+    if (video.requestFullscreen) {
+      document.addEventListener('fullscreenchange', reset);
+      video.requestFullscreen().catch(() => {});
+    } else if ((video as any).webkitEnterFullscreen) {
+      // iOS Safari: only the video element itself can go fullscreen
+      video.addEventListener('webkitendfullscreen', reset);
+      (video as any).webkitEnterFullscreen();
+    }
+    video.play().catch(() => {});
+  }
+
+  /** Opens the clicked image in a PhotoSwipe fullscreen gallery (images only). */
+  async open(media) {
+    const images = this.step.properties.medias.filter(m => m.media_type !== 'video');
+    const index = images.indexOf(media);
+    const dataSource = await Promise.all(images.map(async m => {
+      // Thumbnail in the grid: opening/closing zoom animation starts from it.
+      const element = document.querySelector<HTMLImageElement>(`.media-grid img[data-media-id="${m.id}"]`);
+      const { width, height } = await this.imageSize(m, element);
+      return { src: m.src, msrc: m.thumb || m.src, width, height, alt: m.caption || '', element, thumbCropped: true };
+    }));
+
+    const pswp = new PhotoSwipe({
+      dataSource,
+      index,
+      bgOpacity: 1,
+      showHideAnimationType: 'zoom',
+      wheelToZoom: true,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+    });
+
+    // Caption at the bottom (PhotoSwipe has none built in)
+    pswp.on('uiRegister', () => {
+      pswp.ui.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        onInit: (el) => {
+          pswp.on('change', () => {
+            const caption = pswp.currSlide?.data.alt ?? '';
+            el.textContent = caption;
+            el.hidden = !caption;
+          });
+        },
+      });
+    });
+
+    pswp.init();
+  }
+
+  /** Dimensions from the API; for older medias without them, read them from the image. */
+  private async imageSize(media: any, element: HTMLImageElement | null): Promise<{ width: number; height: number }> {
+    if (media.width && media.height) {
+      return { width: media.width, height: media.height };
+    }
+    if (element?.complete && element.naturalWidth) {
+      return { width: element.naturalWidth, height: element.naturalHeight };
+    }
+    const img = new Image();
+    img.src = media.src;
+    try {
+      await img.decode();
+      return { width: img.naturalWidth, height: img.naturalHeight };
+    } catch {
+      return { width: 1500, height: 1000 };
+    }
+  }
 
   nextStep() {
     let nextIndex = this.stepIndexInTravel + 1;

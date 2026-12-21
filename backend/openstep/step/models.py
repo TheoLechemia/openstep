@@ -4,6 +4,7 @@ from typing import Any, Iterable
 from django.contrib.gis.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.core.files.images import get_image_dimensions
 from django.core.validators import FileExtensionValidator
 from django.conf import settings
 from django.db.models import DateTimeField, Q
@@ -133,6 +134,28 @@ class Media(models.Model):
         on_delete=models.CASCADE,
         related_name="medias",
     )
+
+    # Dimensions of the stored (resized) image, needed by the frontend
+    # fullscreen viewer. Filled on save; null for videos.
+    width = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    height = models.PositiveIntegerField(null=True, blank=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Read the file once written: ResizedImageField resizes it during save,
+        # so dimensions known before would be those of the original upload.
+        width, height = self.read_image_dimensions()
+        if (width, height) != (self.width, self.height):
+            self.width, self.height = width, height
+            Media.objects.filter(pk=self.pk).update(width=width, height=height)
+
+    def read_image_dimensions(self):
+        if not self.image_file:
+            return None, None
+        try:
+            return get_image_dimensions(self.image_file.path)
+        except (OSError, ValueError):
+            return None, None
 
     @property
     def media_type(self):

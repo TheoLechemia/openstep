@@ -4,7 +4,33 @@
 }
 
 #caroussel-container {
-    height: 38%
+    position: relative;
+    height: 38%;
+}
+
+// "Go to first / last step" arrows over the carousel
+.nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+
+    mat-icon {
+        margin: 0;
+    }
+
+    &--start {
+        left: 6px;
+    }
+
+    &--end {
+        right: 6px;
+    }
 }
 
 
@@ -30,31 +56,11 @@ swiper-slide {
     }
 }
 
-#nb-photos, #nb-comments {
-    display: none;
-}
-
-// #nb-comments {
-//     display: none;
-// }
-
-@media (min-width: 768px) {
-    #nb-photos, #nb-comments {
-        display: block;
-    }
-}
 
 
 
 
 
-.inner-card {
-    padding: 3px 10px 0px 10px;
-}
-
-.bold {
-    font-weight: bold;
-}
 
 
 
@@ -63,51 +69,10 @@ swiper-slide {
     position: relative;
 }
 
-.left {
-    z-index:1000;
-    position: absolute;
-    left: 1%;
-    top: 35%;
-}
-
-.right {
-    z-index:1000;
-    position: absolute;
-    right: 1%;
-    top: 35%;
-}
-
-.step-card {
-    width: 400px;
-}
 
 
 
 
-.caroussel {
-    display: flex;
-    overflow-x: auto;
-    position: relative;
-    height: 95%;
-    padding: 1rem;
-}
-
-.caroussel mat-card {
-    margin-right: 15px;
-}
-
-
-mar-card-actions {
-   font-size: 0.1rem; 
-}
-
-.size {
-    font-size: 1rem;
-}
-
-#travel-card {
-    height: 30vh;
-}
 
 
 .height-100 {
@@ -119,62 +84,9 @@ mar-card-actions {
 }
 
 
-.float-info {
-    width: 100%;
-    position: absolute;
-    color: white;
-    cursor: pointer;
-}
-
-.step-img {
-    cursor: pointer;
-    height: fit-content; //so that it takes up full space
-    max-height: 70% !important; // this prevents the image from being extremely big
-    object-fit: cover; 
-    object-position: center;
-    opacity: 92%;
-}
-
-.step-img:hover {
-    opacity: 100%;
-}
-
-@media (min-width: 768px) {
-    .step-img {
-        max-height: 80% !important; // this prevents the image from being extremely big
-    }
-
-}
-
-.step-card.card-unpublished .card-action {
-    /* Keep action controls fully visible */
-    opacity: 1 !important;
-}
-
-.step-card.card-unpublished .step-img,
-.step-card.card-unpublished .inner-card,
-.step-card.card-unpublished .float-info{
-    opacity: 0.5;
-    transition: opacity 0.15s ease-in-out;
-}
-
-.card-action:hover {
-    opacity: 1!important;
-}
-
-.step-card.card-unpublished:hover .card-action {
-    opacity: 1 !important;
-}
-
-.step-card.card-unpublished .step-img:hover {
-    opacity: 0.5 !important;
-}
-
-
-
-
 .add-step-card {
     cursor: pointer;
+    border-radius: 16px;
     border: 2px dashed rgba(0,0,0,0.2);
     background: rgba(0,0,0,0.02);
     transition: border-color 0.2s, background 0.2s;
@@ -200,4 +112,231 @@ mar-card-actions {
     font-size: 3rem;
     width: 3rem;
     height: 3rem;
+}
+
+
+// ── Step cards ─────────────────────────────────────────────────────────────
+.step-card {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transition: transform 0.15s, box-shadow 0.15s;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+}
+
+.step-cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background-color: var(--mdc-filled-button-container-color);
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+    cursor: pointer;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0) 60%);
+    }
+
+    > * {
+        position: relative;
+    }
+}
+
+.step-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--mdc-filled-button-container-color);
+    color: var(--mdc-filled-button-label-text-color, #fff);
+    font-size: 12px;
+    font-weight: 500;
+
+    mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        color: inherit !important;
+    }
+
+    &--draft {
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+    }
+}
+
+.step-title {
+    margin: 0 0 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.step-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 12px;
+    opacity: 0.95;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        color: inherit !important;
+    }
+}
+
+.hide-mobile {
+    display: none !important;
+}
+
+@media (min-width: 768px) {
+    .hide-mobile {
+        display: inline-flex !important;
+    }
+}
+
+.step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.step-actions {
+    display: flex;
+    gap: 6px;
+
+    .icon-btn {
+        min-width: 34px;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+
+        mat-icon {
+            margin: 0;
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+        }
+    }
+}
+
+// Unpublished steps: dimmed, greyscale cover, actions stay fully usable
+.step-card.card-unpublished .step-cover {
+    filter: grayscale(0.7);
+    opacity: 0.75;
+}
+
+// ── Travel card (floating over the map, desktop only) ──────────────────────
+#travel-card {
+    width: 260px;
+    height: 290px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.travel-cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background-color: var(--mdc-filled-button-container-color);
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 60%);
+    }
+
+    > * {
+        position: relative;
+    }
+}
+
+.travel-title {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.travel-body {
+    flex: none;
+    padding: 12px 14px 14px;
+}
+
+.travel-dates {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--mdc-filled-button-container-color);
+    font-size: 13px;
+    font-weight: 500;
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.travel-desc {
+    margin: 8px 0 0;
+    color: rgba(0, 0, 0, 0.65);
+    font-size: 13px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }

@@ -59,7 +59,7 @@
               "src/styles.scss",
               "node_modules/leaflet/dist/leaflet.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/ngx-lightbox/lightbox.css"
+              "node_modules/photoswipe/dist/photoswipe.css"
             ],
             "scripts": [
               "node_modules/swiped-events/dist/swiped-events.min.js",

@@ -98,44 +98,94 @@
 }
 
 
-// Les contrôles prev/suivant du carousel recouvrent toute la hauteur du slide
-// et captent les clics destinés à la barre de lecture vidéo. On rend la zone
-// transparente aux clics, et on ne laisse cliquable que l'icône (le chevron),
-// qui est centrée et ne chevauche pas la barre de contrôles vidéo en bas.
-::ng-deep carousel {
-    .carousel-control-prev,
-    .carousel-control-next {
-        pointer-events: none;
-        opacity: 1; // Bootstrap les met à 0.5 par défaut, trop pâles.
+// ── Media grid (X / Bluesky style) ─────────────────────────────────────────
+// Fixed 16:9 frame whatever the photos' size; 1 to 4 tiles, "+N" expands.
+.media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 3px;
+    aspect-ratio: 16 / 9;
+    margin: 0.75rem 1rem 0;
+    border-radius: 16px;
+    overflow: hidden;
+
+    &.count-1 {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
     }
-    .carousel-control-prev-icon,
-    .carousel-control-next-icon {
-        pointer-events: auto;
-        // Pastille foncée derrière le chevron pour qu'il reste lisible sur
-        // une photo claire comme sur une photo sombre.
-        width: 2.5rem;
-        height: 2.5rem;
-        background-color: rgba(0, 0, 0, 0.45);
-        border-radius: 50%;
-        background-size: 50% 50%; // garde le chevron centré dans la pastille
-        cursor: pointer;
+
+    &.count-2 {
+        grid-template-rows: 1fr;
+    }
+
+    &.count-3 .media-tile:first-child {
+        grid-row: span 2;
+    }
+
+    &.count-all {
+        aspect-ratio: auto;
+        grid-template-rows: none;
+        grid-auto-rows: 160px;
     }
 }
 
-.caption {
+.media-tile {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.08);
+
+    img,
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    &:hover img,
+    &:hover video {
+        transform: scale(1.03);
+        filter: brightness(0.92);
+    }
+}
+
+.play-overlay {
     position: absolute;
-    width: 100%;
-    z-index: 5;
-    background-color: #00000052;
-    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.65) 100%);
-    color: white;
-    padding: 5px;
-    visibility: hidden;
-    bottom: 0%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--mdc-filled-button-container-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+
+    mat-icon {
+        color: #fff !important;
+        font-size: 30px;
+        width: 30px;
+        height: 30px;
+    }
 }
 
-.caroussel:hover .caption {
-    visibility: visible;
+.more-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 500;
 }
 
 /* Comment form */
@@ -165,16 +215,41 @@
     }
 }
 
-.from-field-prominent {
+// Comment textarea: compact, small text
+.comment-field {
+    @include mat.form-field-density(-3);
     font-size: 0.85rem;
-    width: 75%;
-    display: block;
-    opacity: 0.6;
-    margin-left: 6%;
 }
 
-.from-field-prominent:hover {
-    opacity: 1;
+// Name + send button, aligned right under the comment
+.comment-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 0.5rem;
+}
+
+// Optional author name: compact, discreet field
+.from-field-small {
+    @include mat.form-field-density(-5);
+    width: 220px;
+    max-width: 100%;
+    font-size: 0.8rem;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+
+    &:hover,
+    &:focus-within {
+        opacity: 1;
+    }
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        padding: 0 4px 0 8px;
+    }
 }
 
 .send-btn {
@@ -196,4 +271,50 @@
 }
 .comment-form .send-btn.mat-flat-button mat-icon {
     color: #ffffff !important;
+}
+
+.edit-step-btn {
+    margin-top: 0.5rem;
+}
+
+// Back to travel: discreet tinted pill in the theme color
+.back-row {
+    padding: 0.75rem 1rem 0;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 5px 14px 5px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--mdc-filled-button-container-color) 10%, transparent);
+    color: var(--mdc-filled-button-container-color);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s;
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    mat-icon {
+        flex: none;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        transition: transform 0.15s;
+    }
+
+    &:hover {
+        background: color-mix(in srgb, var(--mdc-filled-button-container-color) 18%, transparent);
+
+        mat-icon {
+            transform: translateX(-2px);
+        }
+    }
 }
