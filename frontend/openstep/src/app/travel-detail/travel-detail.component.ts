@@ -33,6 +33,8 @@ export class TravelDetailComponent implements AfterViewInit {
     private _stepDialog: StepDialogService, private _cdr: ChangeDetectorRef) {}
   /** Carousel position, to hide the "go to start / end" arrows at the edges. */
   public atStart = true;
+  /** Mobile travel banner: description shown when expanded. */
+  public bannerExpanded = false;
   public atEnd = true;
   private _swiper: any;
   public travel: any = {}

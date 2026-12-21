@@ -25,6 +25,34 @@
             </div>
         </mat-card>
     </div>
+
+    <!-- Mobile: compact, collapsible travel banner over the map -->
+    <div class="travel-banner" [class.expanded]="bannerExpanded" (click)="bannerExpanded = !bannerExpanded">
+        <div class="banner-row">
+            <div class="banner-thumb"
+                 [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null"></div>
+            <div class="banner-text">
+                <div class="banner-title">{{ travel.name }}</div>
+                <div class="banner-meta">
+                    @if (travel.start_date) {
+                        <span>
+                            {{ travel.start_date | date: 'dd MMM yyyy' }}
+                            @if (travel.end_date) { → {{ travel.end_date | date: 'dd MMM yyyy' }} }
+                        </span>
+                        <span class="dot">·</span>
+                    }
+                    <span>{{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}</span>
+                </div>
+            </div>
+            @if (travel.description) {
+                <mat-icon class="banner-chevron">expand_more</mat-icon>
+            }
+        </div>
+        @if (bannerExpanded && travel.description) {
+            <p class="banner-desc">{{ travel.description }}</p>
+        }
+    </div>
+
       <app-map [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)"  ></app-map>
 
 </div>
