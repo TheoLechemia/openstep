@@ -1,32 +1,5 @@
 <div id="map-container">
-    <div id="travel-container">
-        <mat-card id="travel-card">
-            <div class="travel-cover"
-                 [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null">
-                <span class="step-badge">
-                    <mat-icon>place</mat-icon>
-                    {{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}
-                </span>
-                <h3 class="travel-title">{{ travel.name }}</h3>
-            </div>
-            <div class="travel-body">
-                @if (travel.start_date) {
-                    <div class="travel-dates">
-                        <mat-icon>calendar_month</mat-icon>
-                        {{ travel.start_date | date: 'dd MMM yyyy' }}
-                        @if (travel.end_date) {
-                            → {{ travel.end_date | date: 'dd MMM yyyy' }}
-                        }
-                    </div>
-                }
-                @if (travel.description) {
-                    <p class="travel-desc">{{ travel.description }}</p>
-                }
-            </div>
-        </mat-card>
-    </div>
-
-    <!-- Mobile: compact, collapsible travel banner over the map -->
+    <!-- Travel banner over the map. Desktop: everything shown. Mobile: title only until "i" is tapped. -->
     <div class="travel-banner" [class.expanded]="bannerExpanded" (click)="bannerExpanded = !bannerExpanded">
         <div class="banner-row">
             <div class="banner-thumb"
@@ -43,14 +16,15 @@
                     }
                     <span>{{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}</span>
                 </div>
+                @if (travel.description) {
+                    <p class="banner-desc">{{ travel.description }}</p>
+                }
             </div>
-            @if (travel.description) {
-                <mat-icon class="banner-chevron">expand_more</mat-icon>
-            }
+            <button mat-icon-button class="banner-info"
+                    [attr.aria-label]="bannerExpanded ? 'Hide travel info' : 'Show travel info'">
+                <mat-icon>{{ bannerExpanded ? 'close' : 'info' }}</mat-icon>
+            </button>
         </div>
-        @if (bannerExpanded && travel.description) {
-            <p class="banner-desc">{{ travel.description }}</p>
-        }
     </div>
 
       <app-map [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)"  ></app-map>

@@ -44,36 +44,9 @@ swiper-slide {
 }
 
 
-#travel-container {
-    display: none;
-    position: absolute;
-    left: 5%;
-    top: 20%;
-    z-index: 500;
-}
-@media (min-width: 768px) {
-    #travel-container {
-        display: block;
-    }
-}
-
-
-
-
-
-
-
-
-
-
 .cover {
     position: relative;
 }
-
-
-
-
-
 
 
 .height-100 {
@@ -265,84 +238,7 @@ swiper-slide {
     opacity: 0.75;
 }
 
-// ── Travel card (floating over the map, desktop only) ──────────────────────
-#travel-card {
-    width: 260px;
-    height: 290px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-}
-
-.travel-cover {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 12px 14px;
-    background-color: var(--mdc-filled-button-container-color);
-    background-size: cover;
-    background-position: center;
-    color: #fff;
-
-    &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0) 60%);
-    }
-
-    > * {
-        position: relative;
-    }
-}
-
-.travel-title {
-    margin: 0;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-
-.travel-body {
-    flex: none;
-    padding: 12px 14px 14px;
-}
-
-.travel-dates {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--mdc-filled-button-container-color);
-    font-size: 13px;
-    font-weight: 500;
-
-    mat-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
-    }
-}
-
-.travel-desc {
-    margin: 8px 0 0;
-    color: rgba(0, 0, 0, 0.65);
-    font-size: 13px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-// ── Mobile travel banner (replaces the floating card under 768px) ──────────
+// ── Travel banner over the map (desktop and mobile) ────────────────────────
 .travel-banner {
     position: absolute;
     bottom: 22px; // stay above the Leaflet attribution line
@@ -354,10 +250,11 @@ swiper-slide {
     background: rgba(255, 255, 255, 0.55);
     backdrop-filter: blur(3px);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-    cursor: pointer;
 
+    // Desktop: only as wide as its content (description wraps at 480px)
     @media (min-width: 768px) {
-        display: none;
+        right: auto;
+        max-width: 480px;
     }
 }
 
@@ -365,6 +262,15 @@ swiper-slide {
     display: flex;
     align-items: center;
     gap: 12px;
+
+    // With the description shown, keep the photo aligned to the top
+    .expanded & {
+        align-items: flex-start;
+    }
+
+    @media (min-width: 768px) {
+        align-items: flex-start;
+    }
 }
 
 .banner-thumb {
@@ -410,20 +316,65 @@ swiper-slide {
     }
 }
 
-.banner-chevron {
+.banner-info {
     flex: none;
-    transition: transform 0.2s;
+    align-self: flex-start;
+    // Compact 36px button with the icon truly centered
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    --mdc-icon-button-state-layer-size: 36px;
 
-    .expanded & {
-        transform: rotate(180deg);
+    mat-icon {
+        margin: 0;
+        line-height: 24px;
     }
 }
 
 .banner-desc {
-    margin: 10px 4px 2px;
+    margin: 8px 0 0;
     color: rgba(0, 0, 0, 0.85);
     font-size: 15px;
     line-height: 1.4;
     max-height: 30vh;
     overflow-y: auto;
+}
+
+// Desktop: all info always visible, no "i" toggle
+@media (min-width: 768px) {
+    .banner-info {
+        display: none;
+    }
+}
+
+// Mobile: keep the map visible, collapsed banner = title + "i" only
+@media (max-width: 767px) {
+    .travel-banner {
+        cursor: pointer;
+    }
+
+    .travel-banner:not(.expanded) {
+        // Only as wide as the title needs
+        right: auto;
+        max-width: calc(100% - 20px);
+        padding: 4px 4px 4px 14px;
+
+        .banner-thumb,
+        .banner-meta,
+        .banner-desc {
+            display: none;
+        }
+
+        .banner-title {
+            font-size: 1.15rem;
+            -webkit-line-clamp: 1;
+        }
+
+        .banner-info {
+            align-self: center;
+        }
+    }
 }
