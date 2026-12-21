@@ -11,14 +11,6 @@
 }
 
 
-.mat-list-item.mat-list-item-word-wrap {
-    height: initial !important;
-  }
-  .mat-list-item-word-wrap .mat-line {
-    word-wrap: break-word !important; 
-    white-space: pre-wrap !important;
-  }
-
 #detail-container {
     height: 65% ;
     overflow-y: auto;
@@ -252,26 +244,6 @@
     }
 }
 
-.send-btn {
-    border-radius: 24px;
-    padding: 0 1.25rem;
-    gap: 0.4rem;
-    font-weight: 500;
-}
-
-/* Make the send button white instead of theme green */
-.comment-form .send-btn.mat-flat-button {
-    background: #ffffff !important;
-    color: rgba(0,0,0,0.85) !important;
-    box-shadow: none !important;
-    border: 1px solid rgba(0,0,0,0.06) !important;
-}
-.comment-form .send-btn.mat-flat-button:hover {
-    background: #f6f6f6 !important;
-}
-.comment-form .send-btn.mat-flat-button mat-icon {
-    color: #ffffff !important;
-}
 
 .edit-step-btn {
     margin-top: 0.5rem;
