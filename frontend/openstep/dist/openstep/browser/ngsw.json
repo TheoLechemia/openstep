@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1797848489415,
+  "timestamp": 1797848613733,
   "index": "/index.html",
   "assetGroups": [
     {
@@ -122,6 +122,10 @@
     {
       "positive": false,
       "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/backend\\/.*$"
     },
     {
       "positive": false,
