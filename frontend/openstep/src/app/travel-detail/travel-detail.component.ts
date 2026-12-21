@@ -13,6 +13,7 @@ import { MapService } from '../map.service';
 import { TravelService } from '../travel.service';
 import { AuthService } from '../auth.service';
 import { StepDialogService } from '../step-dialog.service';
+import { buildMapPopup, formatPopupDate, MAP_POPUP_OPTIONS } from '../map-popup';
 import { filter } from 'rxjs';
 
 
@@ -122,36 +123,22 @@ export class TravelDetailComponent implements AfterViewInit {
     this._router.navigate(["travel", this.travel.uuid, "step", idStep])
   }
 
-  generatePopup(feature) {    
-    const hasMedias = feature.properties.medias.length > 0;    
-    let firstMedia = null;
-    let stepDay =  new Date(feature.properties.date);
-    let now = new Date();
-    let differenceInTime = now.getTime() - stepDay.getTime();
-    let diffenreceInDay = Math.round(differenceInTime / (1000 * 3600 * 24));
-    if(hasMedias) {      
-      firstMedia = feature.properties.first_image?.thumb;
-    }    
-    return `
-          <div class="img-container" style="background-image: url(${firstMedia});">
-            <div class="overlay">
-              <div class="info-overlay"> 
-                <h4> ${feature.properties.name} </h4>
-                <p> ${feature.properties.date} - ${diffenreceInDay} days ago </p>
-
-              </div>
-              <div class="button-see-step">
-              <a href="./#/travel/${this.travel.uuid}/step/${feature.id}" >
-              <button class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-unthemed mat-mdc-button-base" > See this step</button>
-              </a>
-              </div>
-            </div>
-    `
+  generatePopup(feature): string {
+    const props = feature.properties;
+    const daysAgo = Math.round((Date.now() - new Date(props.date).getTime()) / (1000 * 3600 * 24));
+    return buildMapPopup({
+      title: props.name || 'Step',
+      href: `./#/travel/${this.travel.uuid}/step/${feature.id}`,
+      cta: 'See this step',
+      cover: props.first_image?.thumb,
+      badge: props.day_of_travel != null ? { icon: 'today', text: `Day ${props.day_of_travel}` } : undefined,
+      dates: `${formatPopupDate(props.date)} · ${daysAgo} day${daysAgo > 1 ? 's' : ''} ago`,
+    });
   }
 
   pointToLayer(feature, latLng) {    
     const marker = this.mapService.pointToLayer(feature, latLng);
-    marker.bindPopup(this.generatePopup(feature));
+    marker.bindPopup(this.generatePopup(feature), MAP_POPUP_OPTIONS);
     marker.on('click', function (e) {
         this.openPopup();
     });

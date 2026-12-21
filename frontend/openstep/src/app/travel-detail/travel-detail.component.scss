@@ -144,8 +144,10 @@ swiper-slide {
     gap: 3px;
     padding: 3px 10px;
     border-radius: 999px;
-    background: var(--mdc-filled-button-container-color);
-    color: var(--mdc-filled-button-label-text-color, #fff);
+    // White pill with green text, like the card action buttons
+    background: #fff;
+    color: var(--mdc-filled-button-container-color);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     font-size: 12px;
     font-weight: 500;
 
@@ -216,12 +218,18 @@ swiper-slide {
 .step-actions {
     display: flex;
     gap: 6px;
+    // Theme green captured here, before the buttons override the token below
+    --theme-primary: var(--mdc-filled-button-container-color);
 
+    // White buttons with a green icon
     .icon-btn {
+        --mdc-filled-button-container-color: #fff;
+        --mdc-filled-button-label-text-color: var(--theme-primary);
         min-width: 34px;
         width: 34px;
         height: 34px;
         padding: 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 
         mat-icon {
             margin: 0;

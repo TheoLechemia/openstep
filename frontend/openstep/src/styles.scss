@@ -124,49 +124,10 @@ padding: 2rem;
 
 
 
-.img-container {
-  width: 100%;
-  height: 300px;
-  background-size: cover;
-  background-position: center center;
-  border-radius: 25px;
-  border-radius: 25px;
-  background-color: rgba(0, 0, 0, 0.5);
-  padding: 1rem;
-
-}
-
-.info-overlay {
-  border-radius: var(--mdc-elevated-card-container-shape, var(--mat-app-corner-medium));
-  padding-top:0.5rem;
-  padding-left: 0.5rem;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.596));
-}
-
-.overlay {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  overflow: hidden;
-  top: 0;
-  left: 0;
-  color: white;
-  border-radius: 25px;
-}
-
 a {
   text-decoration-color: var(--mdc-filled-button-container-color)!important;
 }
 
-
-.leaflet-popup-content:has(> .img-container) {
-  margin: 0!important;
-  width: 300px!important ;
-}
-
-.leaflet-popup-content-wrapper, .leaflet-popup-tip{
-  background-color: transparent!important;
-}
 
 mat-icon {
   color: var(--mdc-filled-button-container-color)!important;
@@ -198,13 +159,9 @@ mat-icon {
 }
 
 
-.button-see-step {
-  position: absolute;
-  bottom: 5%;
-}
 
 
-// ── Home map: travel popup ─────────────────────────────────────────────────
+// ── Map popups (home + travel maps, see app/map-popup.ts) ──────────────────
 // Leaflet popups live outside Angular components, hence global styles.
 .travel-leaflet-popup {
   --tp-primary: var(--mdc-filled-button-container-color);
@@ -362,4 +319,49 @@ mat-icon {
   font-size: 0.95rem;
   text-align: center;
   pointer-events: none;
+}
+
+// ── Map popups on small screens ────────────────────────────────────────────
+// The map only gets 35-60% of the screen height on mobile: shrink popups.
+@media (max-width: 767px) {
+  .travel-leaflet-popup .leaflet-popup-content {
+    width: 210px !important;
+  }
+
+  .travel-popup {
+    .tp-cover {
+      height: 100px;
+      padding: 8px 10px;
+    }
+
+    .tp-badge {
+      top: 6px;
+      left: 6px;
+      font-size: 11px;
+    }
+
+    .tp-title {
+      font-size: 1rem;
+    }
+
+    .tp-body {
+      padding: 8px 10px 10px;
+    }
+
+    .tp-dates {
+      font-size: 12px;
+    }
+
+    .tp-desc {
+      margin-top: 4px;
+      font-size: 12px;
+      -webkit-line-clamp: 2;
+    }
+
+    a.tp-cta {
+      margin-top: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+  }
 }

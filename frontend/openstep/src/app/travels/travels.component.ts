@@ -10,6 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApiService } from '../api.service';
 import { MapService } from '../map.service';
 import { TravelService } from '../travel.service';
+import { buildMapPopup, formatPopupDate, MAP_POPUP_OPTIONS } from '../map-popup';
 @Component({
   selector: 'app-travels',
   standalone: true,
@@ -48,11 +49,7 @@ export class TravelsComponent implements OnInit {
     const marker = this._mapService.pointToLayer(feature, latLng);
     // The step feature only carries a light travel; use the full one (photo, dates, steps).
     const travel = this.travels.find(t => t.uuid === feature.properties.travel.uuid) ?? feature.properties.travel;
-    marker.bindPopup(this.generatePopup(travel), {
-      className: 'travel-leaflet-popup',
-      minWidth: 280,
-      maxWidth: 280,
-    });
+    marker.bindPopup(this.generatePopup(travel), MAP_POPUP_OPTIONS);
     marker.on('click', function (e) {
         this.openPopup();
     });
@@ -60,35 +57,18 @@ export class TravelsComponent implements OnInit {
   }
 
   private generatePopup(travel: any): string {
-    const esc = (v: any) => String(v ?? '').replace(/[&<>"']/g, c =>
-      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fmt = (d: string | null) => {
-      if (!d) return '';
-      const [y, m, day] = d.split('-').map(Number);
-      return new Date(y, m - 1, day).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    };
     const stepsCount = travel.steps?.features?.length ?? 0;
-    const dates = travel.end_date
-      ? `${fmt(travel.start_date)} → ${fmt(travel.end_date)}`
-      : fmt(travel.start_date);
-    const cover = travel.main_photo
-      ? `<div class="tp-cover" style="background-image: url('${esc(travel.main_photo)}')">`
-      : `<div class="tp-cover tp-cover--empty">`;
-
-    return `
-      <div class="travel-popup">
-        ${cover}
-          <span class="tp-badge"><span class="material-icons">place</span>${stepsCount} step${stepsCount > 1 ? 's' : ''}</span>
-          <h3 class="tp-title">${esc(travel.name)}</h3>
-        </div>
-        <div class="tp-body">
-          ${dates ? `<div class="tp-dates"><span class="material-icons">calendar_month</span>${esc(dates)}</div>` : ''}
-          ${travel.description ? `<p class="tp-desc">${esc(travel.description)}</p>` : ''}
-          <a class="tp-cta" href="./#/travel/${esc(travel.uuid)}">
-            See the travel <span class="material-icons">arrow_forward</span>
-          </a>
-        </div>
-      </div>`;
+    return buildMapPopup({
+      title: travel.name,
+      href: `./#/travel/${travel.uuid}`,
+      cta: 'See the travel',
+      cover: travel.main_photo,
+      badge: { icon: 'place', text: `${stepsCount} step${stepsCount > 1 ? 's' : ''}` },
+      dates: travel.end_date
+        ? `${formatPopupDate(travel.start_date)} → ${formatPopupDate(travel.end_date)}`
+        : formatPopupDate(travel.start_date),
+      description: travel.description,
+    });
   }
 
   copyShareLink(travel: any): void {
