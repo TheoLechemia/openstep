@@ -15,6 +15,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import * as L from 'leaflet';
 import { ApiService } from '../api.service';
+import { resizeImage } from '../image-resize';
 import { forkJoin, from, Observable, of } from 'rxjs';
 import { concatMap } from 'rxjs/operators';
 
@@ -217,6 +218,20 @@ export class CreateStepDialogComponent implements AfterViewInit, OnDestroy, OnIn
     this.mediaLegends.splice(index, 1);
   }
 
+  /** Uploads one new media; photos are downscaled in the browser first. */
+  private uploadMedia(stepId: number, file: File, index: number): Observable<any> {
+    return from(resizeImage(file)).pipe(
+      concatMap(upload => {
+        const fd = new FormData();
+        const isVideo = upload.type.startsWith('video/');
+        fd.append(isVideo ? 'video_file' : 'image_file', upload, upload.name);
+        const legendIndex = this.existingMedias.length + index;
+        if (this.mediaLegends[legendIndex]) fd.append('legend', this.mediaLegends[legendIndex]);
+        return this._api.addMediaToStep(stepId, fd);
+      }),
+    );
+  }
+
   submit(): void {
     if (!this.name) { this.error = 'Name is mandatory.'; return; }
     if (!this.date) { this.error = 'Date is mandatory.'; return; }
@@ -264,14 +279,7 @@ export class CreateStepDialogComponent implements AfterViewInit, OnDestroy, OnIn
             return;
           }
           from(this.mediaFiles).pipe(
-            concatMap((file, index) => {
-              const fd = new FormData();
-              const isVideo = file.type.startsWith('video/');
-              fd.append(isVideo ? 'video_file' : 'image_file', file);
-              const legendIndex = this.existingMedias.length + index;
-              if (this.mediaLegends[legendIndex]) fd.append('legend', this.mediaLegends[legendIndex]);
-              return this._api.addMediaToStep(stepId, fd);
-            })
+            concatMap((file, index) => this.uploadMedia(stepId, file, index))
           ).subscribe({
             complete: () => {
               // after uploading new medias, delete any removed existing ones
@@ -310,14 +318,7 @@ export class CreateStepDialogComponent implements AfterViewInit, OnDestroy, OnIn
           }
           // Upload medias sequentially
           from(this.mediaFiles).pipe(
-            concatMap((file, index) => {
-              const fd = new FormData();
-              const isVideo = file.type.startsWith('video/');
-              fd.append(isVideo ? 'video_file' : 'image_file', file);
-              const legendIndex = this.existingMedias.length + index;
-              if (this.mediaLegends[legendIndex]) fd.append('legend', this.mediaLegends[legendIndex]);
-              return this._api.addMediaToStep(stepId, fd);
-            })
+            concatMap((file, index) => this.uploadMedia(stepId, file, index))
           ).subscribe({
             complete: () => {
               // No existing medias to delete for a freshly created step, but keep the

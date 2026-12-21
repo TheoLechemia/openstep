@@ -12,7 +12,6 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
 from pathlib import Path
 
-from django_resized import ResizedImageField
 
 
 
@@ -43,12 +42,8 @@ class Travel(models.Model):
     description =  models.CharField()
     start_date = models.DateField()
     end_date = models.DateField(blank=True, null=True)
-    main_photo = ResizedImageField(
-        verbose_name=_("File"),
-        size=[1500, 1200],
-        quality=85,
-        force_format="JPEG"
-    )
+    # Downscaled in the browser before upload (see frontend image-resize.ts)
+    main_photo = models.ImageField(verbose_name=_("File"))
     owners = models.ManyToManyField(User)
 
     objects = TravelManager()
@@ -109,12 +104,9 @@ class Step(models.Model):
 
 class Media(models.Model):
     legend = models.CharField(blank=True, null=True)
-    image_file = ResizedImageField(
-        # upload_to="static",
+    # Downscaled in the browser before upload (see frontend image-resize.ts)
+    image_file = models.ImageField(
         verbose_name=_("Image"),
-        size=[1500, 1200],
-        quality=85,
-        force_format="JPEG",
         blank=True,
         null=True,
     )
@@ -142,8 +134,7 @@ class Media(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        # Read the file once written: ResizedImageField resizes it during save,
-        # so dimensions known before would be those of the original upload.
+        # Read the stored file once written to get its actual dimensions.
         width, height = self.read_image_dimensions()
         if (width, height) != (self.width, self.height):
             self.width, self.height = width, height

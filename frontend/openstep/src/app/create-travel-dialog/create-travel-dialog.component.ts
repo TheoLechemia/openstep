@@ -11,6 +11,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '../api.service';
+import { resizeImage } from '../image-resize';
 
 @Component({
   selector: 'app-create-travel-dialog',
@@ -70,7 +71,7 @@ export class CreateTravelDialogComponent {
     }
   }
 
-  submit(): void {
+  async submit(): Promise<void> {
     if (!this.name || !this.startDate || (!this.photo && !this.isEdit)) {
       this.error = 'Name, start date and media are mandatory.';
       return;
@@ -87,7 +88,10 @@ export class CreateTravelDialogComponent {
       fd.append('end_date', ''); // clears the end date
     }
     fd.append('is_public', String(this.isPublic));
-    if (this.photo) fd.append('main_photo', this.photo);
+    if (this.photo) {
+      const photo = await resizeImage(this.photo);
+      fd.append('main_photo', photo, photo.name);
+    }
 
     const request$ = this.isEdit
       ? this._api.updateTravel(this.travel.uuid, fd)
