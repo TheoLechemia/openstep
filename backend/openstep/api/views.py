@@ -179,14 +179,14 @@ class StepViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         step = serializer.save()
-        schedule_new_step_notification(step)
+        schedule_new_step_notification(step, author=self.request.user)
 
     def perform_update(self, serializer):
         was_published = serializer.instance.published
         step = serializer.save()
         # Notify only when the step becomes visible (draft → published)
         if not was_published:
-            schedule_new_step_notification(step)
+            schedule_new_step_notification(step, author=self.request.user)
 
 
     @action(detail=True, methods=['post'], url_path='medias', url_name='medias')

@@ -141,7 +141,7 @@ class StepNotificationTest(NotificationTestBase):
         self.login(self.owner)
         resp = self.create_step()
         self.assertEqual(resp.status_code, 201, resp.content)
-        delay.assert_called_once_with(resp.json()["id"])
+        delay.assert_called_once_with(resp.json()["id"], self.owner.id)
 
     @mock.patch("notification.tasks.notify_new_step.delay")
     def test_draft_and_positional_steps_do_not_notify(self, delay):
@@ -157,7 +157,7 @@ class StepNotificationTest(NotificationTestBase):
         for _ in range(2):
             with self.captureOnCommitCallbacks(execute=True):
                 self.client.patch(f"/api/steps/{step_id}/", {"properties": {"published": True}}, format="json")
-        delay.assert_called_once_with(step_id)
+        delay.assert_called_once_with(step_id, self.owner.id)
 
     @mock.patch("notification.tasks.notify_new_step.delay", side_effect=ConnectionError("broker down"))
     def test_broker_down_does_not_break_step_creation(self, _delay):
@@ -196,3 +196,16 @@ class NotifyNewStepTaskTest(NotificationTestBase):
 
         self.assertEqual(notify_new_step(self.step.id), 0)
         self.assertFalse(Device.objects.exists())
+
+    def test_notification_names_the_author(self):
+        from notification.tasks import build_new_step_payload
+
+        self.owner.first_name = "Théo"
+        self.owner.save()
+        body = build_new_step_payload(self.step, self.owner)["notification"]["body"]
+        self.assertEqual(body, "Théo posted a new step: Paris")
+
+        # No first name: falls back to the username
+        self.owner.first_name = ""
+        body = build_new_step_payload(self.step, self.owner)["notification"]["body"]
+        self.assertEqual(body, "owner posted a new step: Paris")
