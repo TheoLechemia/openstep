@@ -7,6 +7,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDividerModule} from '@angular/material/divider';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import 'leaflet-polylinedecorator';
 import { Router } from '@angular/router';
 import { MapService } from '../map.service';
@@ -14,13 +15,14 @@ import { TravelService } from '../travel.service';
 import { AuthService } from '../auth.service';
 import { StepDialogService } from '../step-dialog.service';
 import { buildMapPopup, formatPopupDate, MAP_POPUP_OPTIONS } from '../map-popup';
-import { filter } from 'rxjs';
+import { PushNotificationService } from '../push-notification.service';
+import { filter, of, switchMap } from 'rxjs';
 
 
 @Component({
   selector: 'app-travel-detaisl',
   standalone: true,
-  imports: [CommonModule, MapComponent, MatIcon, MatCardModule, MatButtonModule, MatDividerModule, DatePipe],
+  imports: [CommonModule, MapComponent, MatIcon, MatCardModule, MatButtonModule, MatDividerModule, MatSnackBarModule, DatePipe],
   templateUrl: './travel-detail.component.html',
   styleUrl: './travel-detail.component.scss',
   providers: [MapService],
@@ -31,11 +33,16 @@ import { filter } from 'rxjs';
 export class TravelDetailComponent implements AfterViewInit {
   constructor(private _api: ApiService, private _router : Router, public mapService: MapService, 
     private travelService : TravelService, public auth: AuthService,
-    private _stepDialog: StepDialogService, private _cdr: ChangeDetectorRef) {}
+    private _stepDialog: StepDialogService, private _cdr: ChangeDetectorRef,
+    private _push: PushNotificationService, private _snackbar: MatSnackBar) {}
+  /** Push notifications: button shown only when the browser and the server support them. */
+  public notifAvailable = false;
+  public notifSubscribed = false;
+  public notifBusy = false;
   /** Carousel position, to hide the "go to start / end" arrows at the edges. */
   public atStart = true;
-  /** Mobile travel banner: description shown when expanded. */
-  public bannerExpanded = false;
+  /** Travel details (photo, dates, description) shown under the header. */
+  public detailsOpen = false;
   public atEnd = true;
   private _swiper: any;
   public travel: any = {}
@@ -73,6 +80,7 @@ export class TravelDetailComponent implements AfterViewInit {
       });
       this.mapService.displayTravelLine(travel.steps)
       this.travel = travel;
+      this.loadNotificationState();
 
       // Force Angular to render the @for slides before Swiper measures slide widths
       this._cdr.detectChanges();
@@ -105,6 +113,54 @@ export class TravelDetailComponent implements AfterViewInit {
         this.syncEdges();
       }
     })
+  }
+
+  /** Show the Subscribe button (or not) and its state, for the loaded travel. */
+  private loadNotificationState(): void {
+    // Hidden if the browser has no Web Push, or for owners (no need to be notified of their own steps)
+    if (!this._push.isSupported || this.isOwner) {
+      this.notifAvailable = false;
+      return;
+    }
+    const uuid = this.travel.uuid;
+    this._push.publicKey().pipe(
+      switchMap(key => {
+        // Empty key: push not configured on the server, keep the button hidden
+        this.notifAvailable = !!key;
+        // Ask the API whether this browser / account follows the travel
+        return key ? this._push.isSubscribed(uuid) : of(false);
+      })
+    ).subscribe(subscribed => {
+      // Another travel was opened meanwhile: ignore this stale answer
+      if (uuid !== this.travel.uuid) return;
+      this.notifSubscribed = subscribed;
+      // Change detection is triggered manually in this component (Swiper)
+      this._cdr.detectChanges();
+    });
+  }
+
+  toggleNotifications(): void {
+    if (this.notifBusy) return;
+    this.notifBusy = true;
+    const uuid = this.travel.uuid;
+    const request$ = this.notifSubscribed ? this._push.unsubscribe(uuid) : this._push.subscribe(uuid);
+    request$.subscribe({
+      next: subscribed => {
+        this.notifSubscribed = subscribed;
+        this._snackbar.open(
+          subscribed ? 'You will be notified of new steps' : 'Notifications turned off',
+          undefined, { duration: 3000 });
+      },
+      error: () => {
+        this.notifBusy = false;
+        this._snackbar.open(
+          this._push.isBlocked
+            ? 'Notifications are blocked: allow them in your browser settings'
+            : 'Could not update notifications, please try again',
+          'OK', { duration: 5000 });
+      },
+      complete: () => (this.notifBusy = false),
+    });
   }
 
   openAddStep(): void {

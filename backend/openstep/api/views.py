@@ -10,6 +10,7 @@ from rest_framework_gis import serializers as gis_serializers
 from django.db.models import Prefetch, Q
 
 from step.models import Step, Travel, Media, Comments
+from notification.tasks import schedule_new_step_notification
 from api.permissions import TravelStepOwner, TravelOwner
 
 # ---------------------------------------------------------------------------
@@ -175,6 +176,17 @@ class StepViewSet(viewsets.ModelViewSet):
         if self.action == 'add_media':
             return [IsAuthenticated()]
         return [IsAuthenticated(), TravelStepOwner()]
+
+    def perform_create(self, serializer):
+        step = serializer.save()
+        schedule_new_step_notification(step)
+
+    def perform_update(self, serializer):
+        was_published = serializer.instance.published
+        step = serializer.save()
+        # Notify only when the step becomes visible (draft → published)
+        if not was_published:
+            schedule_new_step_notification(step)
 
 
     @action(detail=True, methods=['post'], url_path='medias', url_name='medias')

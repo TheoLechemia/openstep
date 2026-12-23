@@ -6,3 +6,5 @@ django-filter
 djangorestframework-gis
 geopy
 django-environ
+celery[redis]
+pywebpush

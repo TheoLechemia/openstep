@@ -13,16 +13,11 @@ done
 echo "PostgreSQL is ready."
 
 # ---------------------------------------------------------------------------
-# Ensure local settings file exists (create from sample if missing)
+# Per-instance settings are mounted from the host (see docker-compose.yml)
 # ---------------------------------------------------------------------------
-SETTINGS_DIR="./backend/openstep/openstep/settings"
-LOCAL_PY="$SETTINGS_DIR/local.py"
-SAMPLE_PY="$SETTINGS_DIR/local.py.sample"
-
-if [ ! -f "$LOCAL_PY" ]; then
-    if [ -f "$SAMPLE_PY" ]; then
-        echo "Creating $LOCAL_PY from $SAMPLE_PY"
-        cp "$SAMPLE_PY" "$LOCAL_PY"
+if [ ! -f ./openstep/settings/local.py ]; then
+    echo "Missing openstep/settings/local.py: create it from local.py.sample and mount it." >&2
+    exit 1
 fi
 
 # ---------------------------------------------------------------------------

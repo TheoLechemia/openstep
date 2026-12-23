@@ -25,6 +25,11 @@ services:
     ports:
       - "${DJANGO_PORT}:8000"
 
+  worker:
+    # Same source mount as the backend (restart the worker to reload code)
+    volumes:
+      - ./backend/openstep:/app
+
   frontend:
     build:
       context: ./frontend/openstep

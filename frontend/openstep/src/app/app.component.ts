@@ -14,6 +14,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { ConfigService } from './config.service';
 import { AuthService } from './auth.service';
 import { CommonModule } from '@angular/common';
+import { PushNotificationService } from './push-notification.service';
+import { filter, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -28,8 +30,16 @@ export class AppComponent implements OnInit {
     this.appName =  this._appConfig.config.APP_NAME;
   }
   readonly dialog = inject(MatDialog);
+  private readonly _push = inject(PushNotificationService);
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // On login (or startup with a saved session): attach this browser to the
+    // account, to receive the notifications of the travels it follows
+    this.auth.user$.pipe(
+      filter(user => !!user),
+      switchMap(() => this._push.linkDeviceToAccount())
+    ).subscribe();
+  }
 
   openDialog(): void {
     this.dialog.open(InfodialogComponent, {});

@@ -40,8 +40,52 @@ services:
       - ./backend/openstep/assets:/app/assets
       # Collected Django static files shared with the frontend nginx
       - ./backend/openstep/staticfiles:/app/staticfiles
+      # Per-instance settings (secrets): mounted, never baked in the image.
+      # Create it first from local.py.sample; compose fails if it is missing.
+      - type: bind
+        source: ./backend/openstep/openstep/settings/local.py
+        target: /app/openstep/settings/local.py
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Redis: Celery broker ───────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── Celery worker: background tasks (push notifications) ──────────────────
+  # Same image as the backend; skips the backend entrypoint (migrations,
+  # collectstatic) which must only run once, in the backend container.
+  worker:
+    build:
+      context: ./backend
+    env_file: .env
+    image: ${BACKEND_IMAGE:-ghcr.io/${GITHUB_REPOSITORY:-owner/openstep}-backend:${TAG:-latest}}
+    entrypoint: []
+    command: ["celery", "-A", "openstep", "worker", "--loglevel=info", "--concurrency=2"]
+    volumes:
+      # Per-instance settings (secrets): mounted, never baked in the image.
+      # Create it first from local.py.sample; compose fails if it is missing.
+      - type: bind
+        source: ./backend/openstep/openstep/settings/local.py
+        target: /app/openstep/settings/local.py
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   # ── Angular frontend (nginx in prod / ng serve in dev) ────────────────────

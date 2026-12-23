@@ -25,3 +25,6 @@ openstep/package-lock.json
 *.sqlite3
 .coverage
 htmlcov/
+
+# Per-instance settings (secrets): mounted as a volume, never baked in the image
+**/local.py

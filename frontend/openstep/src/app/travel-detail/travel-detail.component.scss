@@ -1,11 +1,39 @@
 
+// White round-ish button with an icon in the theme green.
+// The parent must define --theme-primary (captured before the override below).
+@mixin white-icon-btn($size, $icon-size) {
+    --mdc-filled-button-container-color: #fff;
+    --mdc-filled-button-label-text-color: var(--theme-primary);
+    min-width: $size;
+    width: $size;
+    height: $size;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+
+    mat-icon {
+        margin: 0;
+        font-size: $icon-size;
+        width: $icon-size;
+        height: $icon-size;
+    }
+}
+
+// Header on top, map takes the remaining space, carousel at the bottom
+:host {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 #map-container {
     position: relative;
-    height:60%;
+    flex: 1;
+    min-height: 0;
 }
 
 #caroussel-container {
     position: relative;
+    flex: none;
     height: 38%;
 }
 
@@ -223,20 +251,7 @@ swiper-slide {
 
     // White buttons with a green icon
     .icon-btn {
-        --mdc-filled-button-container-color: #fff;
-        --mdc-filled-button-label-text-color: var(--theme-primary);
-        min-width: 34px;
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-
-        mat-icon {
-            margin: 0;
-            font-size: 18px;
-            width: 18px;
-            height: 18px;
-        }
+        @include white-icon-btn(34px, 18px);
     }
 }
 
@@ -246,95 +261,78 @@ swiper-slide {
     opacity: 0.75;
 }
 
-// ── Travel banner over the map (desktop and mobile) ────────────────────────
-.travel-banner {
-    position: absolute;
-    bottom: 22px; // stay above the Leaflet attribution line
-    left: 10px;
-    right: 10px;
-    z-index: 500;
-    padding: 10px 14px 10px 10px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(3px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-
-    // Desktop: only as wide as its content (description wraps at 480px)
-    @media (min-width: 768px) {
-        right: auto;
-        max-width: 480px;
-    }
+// ── Travel header (above the map) ──────────────────────────────────────────
+.travel-header {
+    position: relative;
+    flex: none;
+    // Above the Leaflet panes and controls, for the details panel
+    z-index: 1001;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    // Theme green captured before the buttons override the token
+    --theme-primary: var(--mdc-filled-button-container-color);
 }
 
-.banner-row {
+.header-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
-
-    // With the description shown, keep the photo aligned to the top
-    .expanded & {
-        align-items: flex-start;
-    }
-
-    @media (min-width: 768px) {
-        align-items: flex-start;
-    }
+    gap: 8px;
+    min-height: 56px;
+    padding: 6px 8px 6px 16px;
 }
 
-.banner-thumb {
-    flex: none;
-    width: 100px;
-    height: 100px;
-    border-radius: 16px;
-    border: 2px solid #fff;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    background-color: var(--mdc-filled-button-container-color);
-    background-size: cover;
-    background-position: center;
-}
-
-.banner-text {
+.header-title {
     flex: 1;
     min-width: 0;
-}
-
-.banner-title {
+    margin: 0;
     font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 700;
     line-height: 1.2;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.banner-meta {
-    display: flex;
-    gap: 4px;
-    margin-top: 6px;
-    color: var(--mdc-filled-button-container-color);
-    font-size: 14px;
-    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
 
-    .dot {
-        opacity: 0.6;
+    @media (min-width: 768px) {
+        font-size: 1.6rem;
     }
 }
 
-.banner-info {
+// Subscribe to push notifications: outlined when off, filled green when on
+.subscribe-btn {
     flex: none;
-    align-self: flex-start;
-    // Compact 36px button with the icon truly centered
-    width: 36px;
-    height: 36px;
+    --mdc-filled-button-container-color: #fff;
+    --mdc-filled-button-label-text-color: var(--theme-primary);
+    border: 1px solid var(--theme-primary);
+    // Compact: 32px high, smaller label and icon
+    --mdc-filled-button-container-height: 32px;
+    --mdc-filled-button-label-text-size: 13px;
+    padding: 0 12px;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        margin-right: 4px;
+    }
+
+    &.is-active {
+        --mdc-filled-button-container-color: var(--theme-primary);
+        --mdc-filled-button-label-text-color: #fff;
+    }
+}
+
+// Same 40px height as the Subscribe button, icon truly centered
+.header-info {
+    flex: none;
+    width: 40px;
+    height: 40px;
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    --mdc-icon-button-state-layer-size: 36px;
+    --mdc-icon-button-state-layer-size: 40px;
+    color: var(--theme-primary);
 
     mat-icon {
         margin: 0;
@@ -342,47 +340,83 @@ swiper-slide {
     }
 }
 
-.banner-desc {
-    margin: 8px 0 0;
-    color: rgba(0, 0, 0, 0.85);
-    font-size: 15px;
-    line-height: 1.4;
-    max-height: 30vh;
+// Details dropped over the map, under the header bar
+.travel-details {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    // Mobile: compact, the map must stay visible below
+    max-height: 45vh;
     overflow-y: auto;
-}
+    padding: 10px 16px 12px;
+    background: #fff;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
 
-// Desktop: all info always visible, no "i" toggle
-@media (min-width: 768px) {
-    .banner-info {
-        display: none;
+    @media (min-width: 768px) {
+        gap: 20px;
+        max-height: 60vh;
+        padding: 12px 16px 16px;
     }
 }
 
-// Mobile: keep the map visible, collapsed banner = title + "i" only
-@media (max-width: 767px) {
-    .travel-banner {
-        cursor: pointer;
+.details-photo {
+    flex: none;
+    // Mobile: small thumbnail beside the text
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    background-color: var(--theme-primary);
+    background-size: cover;
+    background-position: center;
+
+    @media (min-width: 768px) {
+        width: 280px;
+        height: auto;
+        aspect-ratio: 16 / 9;
+    }
+}
+
+.details-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.details-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    color: var(--theme-primary);
+    font-size: 14px;
+    font-weight: 500;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
     }
 
-    .travel-banner:not(.expanded) {
-        // Only as wide as the title needs
-        right: auto;
-        max-width: calc(100% - 20px);
-        padding: 4px 4px 4px 14px;
-
-        .banner-thumb,
-        .banner-meta,
-        .banner-desc {
-            display: none;
-        }
-
-        .banner-title {
-            font-size: 1.15rem;
-            -webkit-line-clamp: 1;
-        }
-
-        .banner-info {
-            align-self: center;
-        }
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
     }
+}
+
+.details-desc {
+    margin: 6px 0 0;
+    color: rgba(0, 0, 0, 0.85);
+    font-size: 14px;
+    line-height: 1.45;
+
+    @media (min-width: 768px) {
+        margin-top: 10px;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    white-space: pre-line;
 }

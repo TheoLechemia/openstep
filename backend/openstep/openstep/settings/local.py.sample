@@ -6,3 +6,11 @@ if os.environ.get("APP_ENVIRONMENT") == 'dev':
 else:
     from .prod import *
 
+
+# ── Web Push (PWA notifications) ──────────────────────────────────────────────
+# Generate the key pair with: python manage.py generate_vapid_keys
+# Leave the private key empty to disable push notifications.
+WEBPUSH_VAPID_PUBLIC_KEY = ""
+WEBPUSH_VAPID_PRIVATE_KEY = ""
+# Contact given to the push services (mailto: or https: URL)
+WEBPUSH_VAPID_SUBJECT = "mailto:you@example.com"

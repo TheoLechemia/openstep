@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'account.apps.AccountConfig',
     'step.apps.StepConfig',
     'api.apps.ApiConfig',
+    'notification.apps.NotificationConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     "django.contrib.postgres",
@@ -177,3 +178,19 @@ STATIC_URL = "/static/"
 # The project currently keeps files in the assets folder, reuse it for MEDIA_ROOT.
 MEDIA_ROOT = BASE_DIR.parent / "assets"
 STATIC_ROOT = BASE_DIR.parent / "staticfiles"
+
+# ── Background tasks (Celery) ─────────────────────────────────────────────────
+# Redis service of the docker stack
+CELERY_BROKER_URL = 'redis://redis:6379/0'
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+
+# ── Web Push (PWA notifications) ──────────────────────────────────────────────
+# Set per instance in local.py (see local.py.sample).
+# Push notifications are disabled while the private key is empty.
+WEBPUSH_VAPID_PUBLIC_KEY = ''
+WEBPUSH_VAPID_PRIVATE_KEY = ''
+# Contact given to the push services (mailto: or https: URL)
+WEBPUSH_VAPID_SUBJECT = 'mailto:admin@example.com'
+# How long a push service keeps an undelivered notification (seconds)
+WEBPUSH_TTL = 24 * 3600
