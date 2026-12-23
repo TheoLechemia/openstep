@@ -32,9 +32,9 @@ services:
     build:
       context: ./backend
     env_file: .env
-    # Image used when pulling from the registry (prod) or tagging a local build.
-    # Override with BACKEND_IMAGE env var or set TAG for a specific release.
-    image: ${BACKEND_IMAGE:-ghcr.io/${GITHUB_REPOSITORY:-owner/openstep}-backend:${TAG:-latest}}
+    # Image published by the GitHub workflow (pulled in prod, tag of the local build in dev).
+    # Name set in .env (BACKEND_IMAGE); TAG selects a version (default: latest).
+    image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required}:${TAG:-latest}
     volumes:
       # User-uploaded files shared with the frontend nginx for serving
       - ./backend/openstep/assets:/app/assets
@@ -70,7 +70,7 @@ services:
     build:
       context: ./backend
     env_file: .env
-    image: ${BACKEND_IMAGE:-ghcr.io/${GITHUB_REPOSITORY:-owner/openstep}-backend:${TAG:-latest}}
+    image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required}:${TAG:-latest}
     entrypoint: []
     command: ["celery", "-A", "openstep", "worker", "--loglevel=info", "--concurrency=2"]
     volumes:
@@ -93,7 +93,7 @@ services:
     build:
       context: ./frontend/openstep
       target: ${APP_ENVIRONMENT:-production} #
-    image: ${FRONTEND_IMAGE:-ghcr.io/${GITHUB_REPOSITORY:-owner/openstep}-frontend:${TAG:-latest}}
+    image: ${FRONTEND_IMAGE:?FRONTEND_IMAGE is required}:${TAG:-latest}
     environment:
       APP_ENVIRONMENT: ${APP_ENVIRONMENT:-production}
       API_ENDPOINT: ${API_ENDPOINT:-/api}

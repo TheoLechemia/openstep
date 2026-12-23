@@ -78,21 +78,18 @@ export class StepDetailComponent implements AfterViewInit  {
       swipe.style.display = "none"
       this.uuidTravel = currentUuidTravel;
       this.idStep_ =  parseInt(route["idStep"]);
-      if(this.travelService.travel && this.travelService.travel.uuid == currentUuidTravel) {
-        this.setStepsAndStep(this.travelService.travel, this.idStep_)
-      }
-      if(this.travelService.travel && this.travelService.travel.uuid != currentUuidTravel) {
-          this._api.getTravel(currentUuidTravel).subscribe(travel => {
-          this.travelService.setTravel(travel);
-          this.setStepsAndStep(travel, this.idStep_)
-        });
-      }
-      if(!this.travelService.travel) {
+      // Reuse the travel already loaded only if it contains the step: it may be
+      // stale (e.g. opened from a push notification about a new step)
+      const cached = this.travelService.travel;
+      const cachedHasStep = cached?.uuid == currentUuidTravel
+        && cached.steps.features.some(step => step.id == this.idStep_);
+      if (cachedHasStep) {
+        this.setStepsAndStep(cached, this.idStep_);
+      } else {
         this._api.getTravel(currentUuidTravel).subscribe(travel => {
           this.travelService.setTravel(travel);
           this.setStepsAndStep(travel, this.idStep_)
         });
-
       }
     })
   }
