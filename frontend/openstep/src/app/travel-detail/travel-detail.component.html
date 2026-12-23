@@ -1,20 +1,23 @@
 <header class="travel-header">
     <div class="header-bar">
-        <h1 class="header-title">{{ travel.name }}</h1>
+        <!-- Title toggles the travel details (photo, dates, description) -->
+        <button type="button" class="header-toggle" (click)="detailsOpen = !detailsOpen"
+                [attr.aria-expanded]="detailsOpen" aria-controls="travel-details"
+                [attr.title]="detailsOpen ? 'Hide travel info' : 'Show travel info'">
+            <span class="header-thumb" [class.open]="detailsOpen"
+                  [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null">
+                <mat-icon class="thumb-badge" aria-hidden="true">info</mat-icon>
+            </span>
+            <h1 class="header-title">{{ travel.name }}</h1>
+        </button>
         @if (notifAvailable) {
             <button mat-flat-button class="subscribe-btn" [class.is-active]="notifSubscribed"
                     [disabled]="notifBusy" (click)="toggleNotifications()"
                     [attr.aria-pressed]="notifSubscribed"
                     [attr.title]="notifSubscribed ? 'Stop notifications for this travel' : 'Get notified of new steps'">
-                <mat-icon>{{ notifSubscribed ? 'notifications_active' : 'notifications_none' }}</mat-icon>
                 {{ notifSubscribed ? 'Subscribed' : 'Subscribe' }}
             </button>
         }
-        <button mat-icon-button class="header-info" (click)="detailsOpen = !detailsOpen"
-                [attr.aria-expanded]="detailsOpen" aria-controls="travel-details"
-                [attr.aria-label]="detailsOpen ? 'Hide travel info' : 'Show travel info'">
-            <mat-icon>{{ detailsOpen ? 'close' : 'info' }}</mat-icon>
-        </button>
     </div>
 
     <!-- Travel details, dropped over the map so that it does not move -->

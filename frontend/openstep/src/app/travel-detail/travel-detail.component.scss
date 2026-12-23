@@ -277,16 +277,30 @@ swiper-slide {
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 56px;
-    padding: 6px 8px 6px 16px;
+    min-height: 54px;
+    padding: 6px 12px 6px 14px;
+}
+
+// Photo + title: one clickable area toggling the details
+.header-toggle {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 .header-title {
-    flex: 1;
     min-width: 0;
     margin: 0;
     font-family: 'Playfair Display', serif;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -294,8 +308,45 @@ swiper-slide {
     text-overflow: ellipsis;
 
     @media (min-width: 768px) {
-        font-size: 1.6rem;
+        font-size: 1.45rem;
     }
+}
+
+// Small round photo of the travel; green ring while the details are open
+.header-thumb {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--theme-primary);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, 0.3);
+    transition: box-shadow 0.2s, transform 0.1s;
+
+    &.open {
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--theme-primary);
+    }
+
+    // Press feedback
+    .header-toggle:active & {
+        transform: scale(0.9);
+    }
+}
+
+// Small "i" badge on the photo: shows that it opens the details
+.thumb-badge {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    line-height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--theme-primary);
 }
 
 // Subscribe to push notifications: outlined when off, filled green when on
@@ -304,39 +355,15 @@ swiper-slide {
     --mdc-filled-button-container-color: #fff;
     --mdc-filled-button-label-text-color: var(--theme-primary);
     border: 1px solid var(--theme-primary);
-    // Compact: 32px high, smaller label and icon
+    // Compact: 32px high, small label
     --mdc-filled-button-container-height: 32px;
     --mdc-filled-button-label-text-size: 13px;
     padding: 0 12px;
-
-    mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        margin-right: 4px;
-    }
+    min-width: 0;
 
     &.is-active {
         --mdc-filled-button-container-color: var(--theme-primary);
         --mdc-filled-button-label-text-color: #fff;
-    }
-}
-
-// Same 40px height as the Subscribe button, icon truly centered
-.header-info {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    --mdc-icon-button-state-layer-size: 40px;
-    color: var(--theme-primary);
-
-    mat-icon {
-        margin: 0;
-        line-height: 24px;
     }
 }
 
