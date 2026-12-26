@@ -93,7 +93,24 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
-              "assets": ["src/config", "src/assets"]
+              "assets": [
+                "src/config",
+                "src/assets",
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "marker-*.png",
+                  "input": "./node_modules/leaflet/dist/images",
+                  "output": ""
+                },
+                {
+                  "glob": "**/*",
+                  "input": "./node_modules/leaflet/dist/images",
+                  "output": "assets/"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

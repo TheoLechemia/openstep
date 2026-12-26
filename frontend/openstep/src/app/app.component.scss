@@ -1,57 +1,113 @@
-mat-toolbar {
-    border-bottom: solid 1px var(--mdc-filled-button-container-color);
+// Floating header, a pill that does not take the whole width
+$banner-height: 56px;
+$banner-gap: 12px;
+
+.app-banner {
+  position: relative;
+  z-index: 500; // over the Leaflet panes (400), under Material overlays (1000)
+  box-sizing: border-box;
+  width: min(400px, calc(100% - 2 * #{$banner-gap}));
+  height: $banner-height;
+  margin: $banner-gap;
+  padding: 0 6px 0 16px;
+  border-radius: $banner-height * 0.5;
+  background: var(--os-surface);
+  box-shadow: var(--os-shadow);
+
+  // Home: floats over the full screen map
+  &--over-map {
+    position: absolute;
+    top: 0;
+    left: 4px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-banner--over-map {
+    left: 0;
+  }
+}
+
+.brand {
+  min-width: 0;
+  color: var(--os-primary);
+  text-decoration: none;
+}
+
+.brand-logo {
+  width: 30px;
+  height: 30px;
+}
+
+.brand-name {
+  overflow: hidden;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+%round-btn {
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+  font: 500 14px Roboto, sans-serif;
+  transition: filter 0.15s;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--os-accent);
+    outline-offset: 2px;
+  }
+}
+
+.banner-icon-btn {
+  @extend %round-btn;
+  width: 44px;
+  padding: 0;
+  background: transparent;
+}
+
+.login-btn {
+  @extend %round-btn;
+  padding: 0 16px 0 12px;
+  background: var(--os-surface-container-high);
+  color: var(--os-primary);
+}
+
+.avatar-btn {
+  @extend %round-btn;
+  width: 44px;
+  padding: 0;
+  background: var(--os-primary);
+  color: var(--os-on-primary);
+  font-size: 1rem;
+}
+
+// Phone: icon only login button
+@media (max-width: 479.98px) {
+  .login-btn {
+    width: 44px;
+    padding: 0;
+  }
+
+  .login-label {
+    display: none;
+  }
 }
 
 #my-container {
-    height: calc(
-        100dvh - var(--mat-toolbar-standard-height)
-      )
-}
+  height: calc(100dvh - #{$banner-height + 2 * $banner-gap});
 
-.container {
-    width: 100%;
-    max-width: 100%!important;
-}
-
-#app-name {
-  cursor: pointer;
-  font-family: 'Playfair Display', serif;
-  font-weight: 700;
-  font-size: 1.8rem;
-  color: var(--mdc-filled-button-container-color);
-}
-
-.app-icon {
-  margin-right: 8px;
-  vertical-align: middle;
-  font-size: 24px;
-  color: var(--mdc-filled-button-container-color);
-}
-
-
-.example-spacer {
-    flex: 1 1 auto;
+  &.full-screen {
+    height: 100dvh;
   }
-
-.avatar-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  overflow: hidden;
-  padding: 0;
-}
-
-.avatar-initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: var(--mdc-filled-button-container-color, #6750a4);
-  color: white;
-  font-weight: 600;
-  font-size: 0.9rem;
 }
 
 .menu-username {

@@ -1,12 +1,19 @@
-  <mat-toolbar>
-    <mat-icon class="app-icon mr-2" aria-hidden="false" aria-label="Location">my_location</mat-icon>
-    <span id="app-name" routerLink=""> {{appName}} </span>
-    <span class="example-spacer"></span>
+<!-- Floating header: over the map on the home, travel and step pages, at the top of the other pages -->
+<header class="app-banner d-flex align-items-center justify-content-between gap-3" [class.app-banner--over-map]="isFullScreen">
+  <a class="brand d-flex align-items-center gap-2" routerLink="/" [attr.aria-label]="appName + ', accueil'">
+    <img class="brand-logo flex-shrink-0" src="app-icons/favicon.svg" alt="">
+    <span class="brand-name">{{ appName }}</span>
+  </a>
+
+  <div class="banner-actions d-flex flex-shrink-0 align-items-center gap-1">
+    <button class="banner-icon-btn d-flex align-items-center justify-content-center" (click)="openDialog()" aria-label="À propos">
+      <mat-icon>info_outline</mat-icon>
+    </button>
 
     @if (auth.user$ | async; as user) {
       <!-- Logged-in: avatar + dropdown -->
-      <button mat-icon-button [matMenuTriggerFor]="userMenu" class="avatar-btn" aria-label="Menu utilisateur">
-        <span class="avatar-initials">{{ user.username[0] | uppercase }}</span>
+      <button class="avatar-btn" [matMenuTriggerFor]="userMenu" aria-label="Menu utilisateur">
+        {{ user.username[0] | uppercase }}
       </button>
       <mat-menu #userMenu="matMenu">
         <span mat-menu-item disabled class="menu-username">{{ user.username }}</span>
@@ -20,18 +27,14 @@
         </button>
       </mat-menu>
     } @else {
-      <!-- Not logged in -->
-      <button mat-icon-button (click)="openLogin()" aria-label="Se connecter">
-        <mat-icon>account_circle</mat-icon>
+      <button class="login-btn d-flex align-items-center justify-content-center gap-2" (click)="openLogin()">
+        <mat-icon aria-hidden="true">person_outline</mat-icon>
+        <span class="login-label">Se connecter</span>
       </button>
     }
-    <button (click)="openDialog()" mat-icon-button aria-label="Infos" class="icon-btn">
-      <mat-icon>info</mat-icon>
-    </button>
-  </mat-toolbar>
-
-  
-  <div id="my-container">
-    <router-outlet />
   </div>
+</header>
 
+<div id="my-container" [class.full-screen]="isFullScreen">
+  <router-outlet />
+</div>

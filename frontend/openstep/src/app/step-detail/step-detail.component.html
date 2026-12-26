@@ -1,122 +1,120 @@
-<div id="left-swipper">
+<!-- Full screen map, with the step panel floating over it -->
+<app-map class="step-map" [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)"
+         [zoomControl]="false" (layerLoaded)="zoomOnLayer()"></app-map>
 
+<div class="zoom-controls d-none d-md-flex flex-column">
+    <button class="d-flex align-items-center justify-content-center" (click)="zoomIn()" aria-label="Zoom in"><mat-icon>add</mat-icon></button>
+    <button class="d-flex align-items-center justify-content-center" (click)="zoomOut()" aria-label="Zoom out"><mat-icon>remove</mat-icon></button>
 </div>
 
-   <div id="main" class="row height-100 g-0">
-        <div class="col-12 col-md-7 order-md-2" id="map-container">
-            <app-map [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)" (layerLoaded)="zoomOnLayer()" ></app-map>
+<!-- Step panel: under the floating app header on desktop, bottom sheet on mobile -->
+<aside class="step-panel d-flex flex-column" aria-label="Step">
+    <!-- Back to the travel + previous / next step -->
+    <nav class="step-panel-nav d-flex flex-shrink-0 align-items-center gap-2">
+        <a class="back-link d-flex align-items-center gap-1" [routerLink]="['/travel', travelService.travel?.uuid]">
+            <mat-icon class="flex-shrink-0">arrow_back</mat-icon>
+            <span class="back-link-label">{{ travelService.travel?.name }}</span>
+        </a>
+        <div class="d-flex flex-shrink-0 gap-1 ms-auto">
+            <button class="round-btn d-flex align-items-center justify-content-center" (click)="previousStep()"
+                    [disabled]="!step || stepIndexInTravel == 0" aria-label="Previous step">
+                <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button class="round-btn d-flex align-items-center justify-content-center" (click)="nextStep()"
+                    [disabled]="!step || stepIndexInTravel == steps.length - 1" aria-label="Next step">
+                <mat-icon>chevron_right</mat-icon>
+            </button>
         </div>
-        <div class="col-12 col-md-5 order-md-1 height-100" id="detail-container">
-            <div class="back-row">
-                <a class="back-link" [routerLink]="['/travel', travelService.travel?.uuid]">
-                    <mat-icon>arrow_back</mat-icon>
-                    <span>{{ travelService.travel?.name }}</span>
-                </a>
-            </div>
+    </nav>
 
-                    @if(step) {
-
-                        <div class="description-padding head-step">
-                            <h3 > {{step.properties.name}}  </h3>
-
-
-                            <button (click)="previousStep()" [disabled]="stepIndexInTravel == 0" class="left btn-steps"  mat-mini-fab>
-                                <mat-icon>chevron_left</mat-icon>
-                            </button>
-                            <button (click)="nextStep()" [disabled]="stepIndexInTravel == steps.length -1"  class="right btn-steps"  mat-mini-fab>
-                                <mat-icon>chevron_right</mat-icon>
-                            </button>
-                            <div class="icon-text mb-2">
-                                <mat-icon class="me-1">location_on</mat-icon>
-                                <span> {{step.properties.country}} - {{step.properties.state}} </span>
-                            </div>
-                            <span class="icon-text mb-4">
-                                <mat-icon class="me-1">caflendar_month</mat-icon>
-                                <span> Day {{step.properties.day_of_travel}} - {{step.properties.date  |date: 'dd MMM yyyy' }} </span>
-                            </span>
-                            @if (isOwner) {
-                                <div>
-                                    <button mat-flat-button class="edit-step-btn" (click)="openEditStep()">
-                                        <mat-icon>edit</mat-icon> Edit
-                                    </button>
-                                </div>
-                            }
-                            <p class="mt-2 desc" style="white-space: pre-line" [innerHTML]="step.properties.description" >
-                            <p style="display: none;">medias</p>
-                        </div>
-                        @if (step.properties.medias.length) {
-                            <div class="media-grid count-{{ mediaExpanded ? 'all' : (step.properties.medias.length > 4 ? 4 : step.properties.medias.length) }}">
-                                @for (media of visibleMedias; track media.id; let i = $index) {
-                                    <div #tile class="media-tile" (click)="onTileClick(media, i, tile)">
-                                        @if (media.media_type === 'video') {
-                                            <video [src]="media.src" preload="metadata" muted playsinline></video>
-                                            <span class="play-overlay"><mat-icon>play_arrow</mat-icon></span>
-                                        } @else {
-                                            <img [src]="media.thumb || media.src" [alt]="media.caption || ''" [attr.data-media-id]="media.id" loading="lazy">
-                                        }
-                                        @if (i === 3 && hiddenMediaCount > 0) {
-                                            <span class="more-overlay">+{{ hiddenMediaCount }}</span>
-                                        }
-                                    </div>
-                                }
-                            </div>
-                        }
-                        <div class="description-padding" >
-
-                            <mat-divider class="mt-4 mb-4 ps-1"></mat-divider>
-
-                            <mat-list>
-                                @for(comment of step.properties.comments; track comment) {
-
-                                    <p>
-                                            <mat-icon matListItemIcon>mood</mat-icon>
-
-                                         {{comment.message}}  <br>
-                                         @if(comment._from) {
-                                             <small class="text-muted"> {{comment._from}} </small><br>
-                                         }
-                                        <small class="text-muted">
-                                            {{comment.date | date:'short'}}
-                                        </small>
-                                    </p>
-
-                                }
-
-                            </mat-list>
-
-                            <div class="comment-form">
-                                <h6 class="comment-form-title">
-                                    <mat-icon class="me-1">chat_bubble_outline</mat-icon>
-                                    Leave a comment
-                                </h6>
-
-                                <mat-form-field class="w-100 comment-field" appearance="outline" subscriptSizing="dynamic">
-                                    <textarea [(ngModel)]="commentMessage" matInput rows="2"
-                                              placeholder="Your comment" aria-label="Your comment"></textarea>
-                                </mat-form-field>
-
-                                <div class="comment-form-footer">
-                                    <mat-form-field class="from-field-small" appearance="outline" subscriptSizing="dynamic">
-                                        <mat-icon matPrefix>person_outline</mat-icon>
-                                        <input type="text" [(ngModel)]="commentFrom" matInput
-                                               placeholder="Your name (optional)" aria-label="Your name (optional)" />
-                                    </mat-form-field>
-                                    <button (click)="addComment()" mat-mini-fab aria-label="Send comment">
-                                        <mat-icon>send</mat-icon>
-                                    </button>
-                                </div>
-                            </div>
-
-                        </div>
-                        <br>
-                    } @else {
-                        <mat-spinner class="center"></mat-spinner>
+    <div class="step-panel-scroll flex-grow-1">
+        @if (step) {
+            <header class="step-header d-flex flex-column gap-2">
+                <h1 class="step-title">{{ step.properties.name }}</h1>
+                <div class="step-meta d-flex flex-wrap row-gap-1 column-gap-3">
+                    @if (step.properties.country || step.properties.state) {
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <mat-icon>location_on</mat-icon>
+                            {{ step.properties.country }}@if (step.properties.country && step.properties.state) { - }{{ step.properties.state }}
+                        </span>
                     }
-        </div>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <mat-icon>calendar_month</mat-icon>
+                        @if (step.properties.day_of_travel != null) { Day {{ step.properties.day_of_travel }} · }
+                        {{ step.properties.date | date: 'dd MMM yyyy' }}
+                    </span>
+                </div>
+                @if (isOwner) {
+                    <div>
+                        <button class="pill-btn d-inline-flex align-items-center gap-1" (click)="openEditStep()">
+                            <mat-icon>edit</mat-icon> Edit
+                        </button>
+                    </div>
+                }
+            </header>
 
+            @if (step.properties.description) {
+                <p class="step-desc" [innerHTML]="step.properties.description"></p>
+            }
 
+            @if (step.properties.medias.length) {
+                <div class="media-grid count-{{ mediaExpanded ? 'all' : (step.properties.medias.length > 4 ? 4 : step.properties.medias.length) }}">
+                    @for (media of visibleMedias; track media.id; let i = $index) {
+                        <div #tile class="media-tile" (click)="onTileClick(media, i, tile)">
+                            @if (media.media_type === 'video') {
+                                <video [src]="media.src" preload="metadata" muted playsinline></video>
+                                <span class="play-overlay d-flex align-items-center justify-content-center"><mat-icon>play_arrow</mat-icon></span>
+                            } @else {
+                                <img [src]="media.thumb || media.src" [alt]="media.caption || ''" [attr.data-media-id]="media.id" loading="lazy">
+                            }
+                            @if (i === 3 && hiddenMediaCount > 0) {
+                                <span class="more-overlay d-flex align-items-center justify-content-center">+{{ hiddenMediaCount }}</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
 
+            <!-- Comments -->
+            <section class="comments d-flex flex-column gap-2" aria-label="Comments">
+                <h2 class="comments-title d-flex align-items-center gap-1">
+                    <mat-icon>chat_bubble_outline</mat-icon>
+                    Comments ({{ step.properties.comments.length }})
+                </h2>
 
+                @for (comment of step.properties.comments; track comment) {
+                    <div class="comment">
+                        <p class="comment-message">{{ comment.message }}</p>
+                        <span class="comment-meta">
+                            @if (comment._from) { {{ comment._from }} · }
+                            {{ comment.date | date: 'short' }}
+                        </span>
+                    </div>
+                }
+
+                <div class="comment-form d-flex flex-column gap-2">
+                    <mat-form-field class="w-100 comment-field" appearance="outline" subscriptSizing="dynamic">
+                        <textarea [(ngModel)]="commentMessage" matInput rows="2"
+                                  placeholder="Leave a comment" aria-label="Your comment"></textarea>
+                    </mat-form-field>
+
+                    <div class="d-flex justify-content-end align-items-center gap-2">
+                        <mat-form-field class="from-field-small" appearance="outline" subscriptSizing="dynamic">
+                            <mat-icon matPrefix>person_outline</mat-icon>
+                            <input type="text" [(ngModel)]="commentFrom" matInput
+                                   placeholder="Your name (optional)" aria-label="Your name (optional)" />
+                        </mat-form-field>
+                        <button class="round-btn round-btn--primary d-flex flex-shrink-0 align-items-center justify-content-center"
+                                (click)="addComment()" [disabled]="!commentMessage" aria-label="Send comment">
+                            <mat-icon>send</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        } @else {
+            <div class="d-flex justify-content-center p-5">
+                <mat-spinner diameter="40"></mat-spinner>
+            </div>
+        }
     </div>
-
-
+</aside>

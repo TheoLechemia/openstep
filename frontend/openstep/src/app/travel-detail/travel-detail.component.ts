@@ -17,6 +17,7 @@ import { StepDialogService } from '../step-dialog.service';
 import { buildMapPopup, formatPopupDate, MAP_POPUP_OPTIONS } from '../map-popup';
 import { PushNotificationService } from '../push-notification.service';
 import { filter, of, switchMap } from 'rxjs';
+import type { FitBoundsOptions } from 'leaflet';
 
 
 @Component({
@@ -41,9 +42,13 @@ export class TravelDetailComponent implements AfterViewInit {
   public notifBusy = false;
   /** Carousel position, to hide the "go to start / end" arrows at the edges. */
   public atStart = true;
-  /** Travel details (photo, dates, description) shown under the header. */
+  /** Travel details (photo, description) unfolded in the travel card. */
   public detailsOpen = false;
   public atEnd = true;
+  /** Frame the steps clear of the floating app header, travel card and carousel */
+  public readonly fitOptions: FitBoundsOptions = matchMedia('(max-width: 767.98px)').matches
+    ? { paddingTopLeft: [24, 170], paddingBottomRight: [24, 220] }
+    : { paddingTopLeft: [40, 180], paddingBottomRight: [80, 290] };
   private _swiper: any;
   public travel: any = {}
   public nonPositionelSteps = []

@@ -1,42 +1,147 @@
+<div class="home">
+  <app-map class="home-map" [zoomControl]="false"></app-map>
 
-    <div class="row g-0 page-container .height-100 ">
-      <div id="map-container" class="col-12 col-md-9 order-md-2">
-        <app-map [geojson]="geojson?.features" [pointToLayer]="pointToLayer.bind(this)" ></app-map>
-      </div>
-      <div id="list-container" class="col-12 col-md-3 order-md-1 p-2">
-        <!-- Utilise le style de carte similaire à my-travels -->
-        @for (travel of travels; track travel.uuid) {
-            <mat-card class="travel-card mt-2" (click)="goToTravel(travel.uuid)">
-              @if (travel.main_photo) {
-                <img mat-card-image [src]="travel.main_photo" [alt]="travel.name" class="card-img">
-              }
-              <mat-card-content>
-                <h2 class="travel-name">{{ travel.name }}</h2>
-                <p class="travel-desc">{{ travel.description }}</p>
-                <div class="travel-meta">
-                  <span>
-                    <mat-icon inline>calendar_month</mat-icon>
-                    {{ travel.start_date | date:'mediumDate' }}
-                  </span>
-                  <span>
-                    <mat-icon inline>photo_camera</mat-icon>
-                    {{ travel.steps?.features?.length || 0 }} étape(s)
-                  </span>
-                  <span class="visibility-badge" [class.public]="travel.is_public">
-                    <mat-icon inline>{{ travel.is_public ? 'public' : 'lock' }}</mat-icon>
-                    {{ travel.is_public ? 'Public' : 'Privé' }}
-                  </span>
-                </div>
-              </mat-card-content>
-              <mat-card-actions (click)="$event.stopPropagation()">
-                <button mat-button [routerLink]="['/travel', travel.uuid]">
-                  <mat-icon>open_in_new</mat-icon> See
-                </button>
-                <button mat-button (click)="$event.stopPropagation(); copyShareLink(travel)">
-                  <mat-icon>share</mat-icon> Share
-                </button>
-              </mat-card-actions>
-            </mat-card>
+  @if (!isMobile) {
+    <!-- ── Desktop: floating panel, under the floating header ─────────── -->
+    <aside class="panel d-flex flex-column" aria-label="Voyages">
+      <div class="panel-scroll flex-grow-1">
+        @if (featured) {
+          <section class="hero">
+            @if (featured.main_photo) {
+              <img class="hero-photo" [src]="featured.main_photo" alt="">
+            }
+            <span class="hero-shade"></span>
+            <button class="hero-hit" (click)="select(featured)"
+                    [attr.aria-label]="'Voir ' + featured.name + ' sur la carte'"></button>
+            <span class="countdown-badge">{{ countdown(featured) }}</span>
+            <div class="hero-footer d-flex align-items-end justify-content-between gap-3">
+              <div class="hero-text">
+                <h2 class="hero-title">{{ featured.name }}</h2>
+                <p class="hero-date">{{ dates(featured) }}</p>
+              </div>
+            </div>
+          </section>
         }
+
+        <ng-container *ngTemplateOutlet="yearList; context: { $implicit: groups }"></ng-container>
       </div>
+
+      <!-- Always at the very bottom of the panel, under the scrolling list -->
+      <p class="credits flex-shrink-0">
+        Propulsé par <a href="https://github.com/TheoLechemia/openstep" target="_blank">OpenStep</a>,
+        carnet de voyage libre et auto-hébergé.
+      </p>
+    </aside>
+
+    @if (selected) {
+      <article class="selection-card">
+        <ng-container *ngTemplateOutlet="selectionContent; context: { $implicit: true }"></ng-container>
+        <button class="close-btn d-flex align-items-center justify-content-center" (click)="closeSelection()" aria-label="Fermer">
+          <mat-icon>close</mat-icon>
+        </button>
+      </article>
+    }
+
+    <div class="zoom-controls d-flex flex-column">
+      <button class="d-flex align-items-center justify-content-center" (click)="zoomIn()" aria-label="Zoomer"><mat-icon>add</mat-icon></button>
+      <button class="d-flex align-items-center justify-content-center" (click)="zoomOut()" aria-label="Dézoomer"><mat-icon>remove</mat-icon></button>
     </div>
+  } @else {
+    <!-- ── Mobile: bottom sheet over the map ─────────────────────────────── -->
+    <section class="sheet d-flex flex-column" [class.sheet--expanded]="mobileList" aria-label="Voyages">
+      <div class="sheet-header d-flex flex-shrink-0 align-items-center justify-content-between">
+        <h2 class="sheet-title">
+          @if (selected && !mobileList) {
+            Voyage
+          } @else {
+            {{ travels.length }} voyage{{ travels.length > 1 ? 's' : '' }}
+          }
+        </h2>
+        <button class="pill-btn flex-shrink-0" (click)="toggleSheet()">
+          {{ mobileList ? 'Carte' : selected ? 'Fermer' : 'Liste' }}
+        </button>
+      </div>
+
+      @if (mobileList) {
+        <div class="sheet-list flex-grow-1">
+          <ng-container *ngTemplateOutlet="yearList; context: { $implicit: allGroups }"></ng-container>
+        </div>
+      } @else if (selected) {
+        <article class="sheet-selection d-flex flex-column flex-grow-1 gap-3">
+          <ng-container *ngTemplateOutlet="selectionContent; context: { $implicit: false }"></ng-container>
+        </article>
+      } @else {
+        <div class="travel-carousel d-flex flex-grow-1 gap-3">
+          @for (travel of travels; track travel.uuid) {
+            <button class="travel-carousel-item flex-shrink-0 text-start" (click)="select(travel)">
+              @if (travel.main_photo) {
+                <img class="travel-carousel-item-photo" [src]="travel.main_photo" alt="">
+              }
+              <span class="hero-shade"></span>
+              @if (travel === featured) {
+                <span class="countdown-badge">{{ countdown(travel) }}</span>
+              }
+              <span class="travel-carousel-item-text d-flex flex-column gap-1">
+                <span class="travel-carousel-item-title">{{ travel.name }}</span>
+                <span class="travel-carousel-item-meta">{{ meta(travel) }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<!-- Travels by year (desktop panel and mobile list) -->
+<ng-template #yearList let-groups>
+  @for (group of groups; track group.year) {
+    <section class="travel-list-year">
+      <h3 class="travel-list-year-title">{{ group.year }}</h3>
+      @for (travel of group.travels; track travel.uuid) {
+        <button class="travel-list-item d-flex align-items-center gap-3 w-100 text-start"
+                [class.travel-list-item--selected]="travel === selected"
+                [attr.aria-pressed]="travel === selected" (click)="select(travel)">
+          @if (travel.main_photo) {
+            <img class="travel-list-item-photo flex-shrink-0" [src]="travel.main_photo" alt="">
+          } @else {
+            <span class="travel-list-item-photo flex-shrink-0"></span>
+          }
+          <span class="travel-list-item-text d-flex flex-column gap-1">
+            <span class="travel-list-item-title">{{ travel.name }}</span>
+            <span class="travel-list-item-meta">{{ meta(travel) }}</span>
+          </span>
+        </button>
+      }
+    </section>
+  }
+</ng-template>
+
+<!-- Selected travel. wide: desktop card (buttons beside the photo), else mobile sheet (buttons below) -->
+<ng-template #selectionContent let-wide>
+  <div class="selection-body d-flex gap-3" [class.flex-grow-1]="!wide">
+    @if (selected.main_photo) {
+      <img class="selection-photo flex-shrink-0" [src]="selected.main_photo" alt="">
+    }
+    <div class="selection-text d-flex flex-column flex-grow-1 gap-1">
+      <h2 class="selection-title">{{ selected.name }}</h2>
+      <p class="selection-meta">{{ dates(selected) }} · {{ stepsLabel(selected) }}</p>
+      @if (selected.description) {
+        <p class="selection-desc">{{ selected.description }}</p>
+      }
+      @if (wide) {
+        <ng-container *ngTemplateOutlet="selectionActions; context: { $implicit: wide }"></ng-container>
+      }
+    </div>
+  </div>
+  @if (!wide) {
+    <ng-container *ngTemplateOutlet="selectionActions; context: { $implicit: wide }"></ng-container>
+  }
+</ng-template>
+
+<ng-template #selectionActions let-wide>
+  <div class="selection-actions d-flex gap-2" [class.mt-auto]="wide">
+    <a class="pill-btn pill-btn--primary" [class.flex-grow-1]="!wide" [routerLink]="['/travel', selected.uuid]">Ouvrir le voyage</a>
+    <button class="pill-btn" (click)="copyShareLink(selected)">Partager</button>
+  </div>
+</ng-template>

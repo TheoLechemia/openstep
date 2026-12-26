@@ -1,5 +1,4 @@
 import { Component, Input, inject, CUSTOM_ELEMENTS_SCHEMA, AfterViewInit, ContentChild, ElementRef, ViewChildren, QueryList, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 
 import { MatIcon } from '@angular/material/icon';
 import {  CommonModule, DatePipe } from '@angular/common';
@@ -13,11 +12,9 @@ import {
 import { ApiService } from '../api.service';
 import { MapComponent } from '../map/map.component';
 import { MapService } from '../map.service';
-import { MatDivider } from '@angular/material/divider';
 import { ActivatedRoute, Router, RouterLink} from '@angular/router';
-import {MatFormFieldModule, MatSuffix} from '@angular/material/form-field';
+import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
-import {MatListModule} from '@angular/material/list';
 import { FormsModule } from '@angular/forms';
 import { TravelService } from '../travel.service';
 import { filter } from 'rxjs';
@@ -33,7 +30,7 @@ import { StepDialogService } from '../step-dialog.service';
 @Component({
   selector: 'app-step-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, FormsModule, MatSuffix, MatInputModule,MatListModule, MatFormFieldModule, MapComponent, MatDivider, MatButtonModule, DatePipe,  MatIcon, CommonModule, MatProgressSpinnerModule],
+  imports: [RouterLink, DatePipe, FormsModule, MatInputModule, MatFormFieldModule, MapComponent, MatIcon, CommonModule, MatProgressSpinnerModule],
   templateUrl: './step-detail.component.html',
   styleUrl: './step-detail.component.scss',
   providers: [MapService],
@@ -74,8 +71,6 @@ export class StepDetailComponent implements AfterViewInit  {
       const currentUuidTravel = route["uuidTravel"];
       // TODO : ne pas recharger le travel à chaque fois !!
       this.step = null;
-      const swipe = document.getElementById("left-swipper");
-      swipe.style.display = "none"
       this.uuidTravel = currentUuidTravel;
       this.idStep_ =  parseInt(route["idStep"]);
       // Reuse the travel already loaded only if it contains the step: it may be
@@ -96,10 +91,28 @@ export class StepDetailComponent implements AfterViewInit  {
 
   zoomOnLayer() {
     // Moche mais trouve pas comment faire d'autre
-    setTimeout(()=> {
-          this._mapService.zoomOnLayer(this.idStep_, 15);
+    setTimeout(() => this.centerOnStep(), 200)
+  }
 
-      }, 200)
+  /** Center the map on the step, in the part of the map left visible by the panel */
+  private centerOnStep(): void {
+    const map = this._mapService.map;
+    if (!map || !this._mapService.layers[this.idStep_]) return;
+    const size = map.getSize();
+    const offset: L.PointTuple = matchMedia('(max-width: 767.98px)').matches
+      // Mobile: bottom sheet on 60% of the height, app header on top (80px)
+      ? [0, (80 + size.y * 0.4) / 2 - size.y / 2]
+      // Desktop: panel on the left (16px margin + 400px)
+      : [(16 + 400) / 2, 0];
+    this._mapService.zoomOnLayer(this.idStep_, 15, offset);
+  }
+
+  zoomIn(): void {
+    this._mapService.map?.zoomIn();
+  }
+
+  zoomOut(): void {
+    this._mapService.map?.zoomOut();
   }
 
   setStepsAndStep(travel, idStep) {
@@ -112,12 +125,8 @@ export class StepDetailComponent implements AfterViewInit  {
 
       this._mapService.displayTravelLine(travel.steps);
 
-      setTimeout(()=> {
-    // Moche mais trouve pas comment faire d'autre
-
-          this._mapService.zoomOnLayer(this.idStep_, 15);
-
-      }, 200)
+      // Moche mais trouve pas comment faire d'autre
+      setTimeout(() => this.centerOnStep(), 200)
   }
 
   get isOwner(): boolean {

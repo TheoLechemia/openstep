@@ -1,9 +1,15 @@
+// Travel page: full screen map, with floating panels over it (like the home).
+// Colors: theme variables only (--os-*, see styles.scss).
 
-// White round-ish button with an icon in the theme green.
-// The parent must define --theme-primary (captured before the override below).
+$edge: 16px;
+$header-space: 84px; // floating app header (app.component) + gap
+$carousel-height: 240px;
+$carousel-height-mobile: 200px;
+
+// White round-ish button with an icon in the theme green
 @mixin white-icon-btn($size, $icon-size) {
-    --mdc-filled-button-container-color: #fff;
-    --mdc-filled-button-label-text-color: var(--theme-primary);
+    --mdc-filled-button-container-color: var(--os-surface);
+    --mdc-filled-button-label-text-color: var(--os-primary);
     min-width: $size;
     width: $size;
     height: $size;
@@ -18,23 +24,155 @@
     }
 }
 
-// Header on top, map takes the remaining space, carousel at the bottom
 :host {
-    display: flex;
-    flex-direction: column;
+    position: relative;
+    display: block;
     height: 100%;
+    overflow: hidden;
+    color: var(--os-on-surface);
 }
 
-#map-container {
-    position: relative;
-    flex: 1;
+.travel-map {
+    position: absolute;
+    inset: 0;
+    display: block;
+}
+
+// ── Travel card, under the floating app header ─────────────────────────────
+
+.travel-header {
+    position: absolute;
+    z-index: 450; // over the Leaflet panes, under the app header
+    left: $edge;
+    top: $header-space;
+    width: 400px;
+    max-height: calc(100% - #{$header-space + $carousel-height + 3 * $edge});
+    box-sizing: border-box;
+    border-radius: 24px;
+    background: var(--os-surface);
+    box-shadow: var(--os-shadow);
+    overflow: hidden;
+
+    @media (max-width: 767.98px) {
+        left: 12px;
+        right: 12px;
+        top: 80px;
+        width: auto;
+        max-height: calc(100% - #{80px + $carousel-height-mobile + 12px});
+    }
+}
+
+.travel-header-bar {
+    padding: 10px 10px 10px 12px;
+}
+
+// Photo + name: one clickable area toggling the details
+.travel-header-toggle {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid var(--os-accent);
+        outline-offset: 2px;
+        border-radius: 14px;
+    }
+}
+
+.travel-header-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--os-primary) center / cover no-repeat;
+}
+
+.travel-header-text {
+    min-width: 0;
+}
+
+.travel-header-title {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--os-primary);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.travel-header-meta {
+    overflow: hidden;
+    font-size: 13px;
+    color: var(--os-on-surface-variant);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.travel-details {
     min-height: 0;
+    padding: 0 $edge $edge;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--os-outline-variant) transparent;
 }
 
-#caroussel-container {
-    position: relative;
-    flex: none;
-    height: 38%;
+.travel-details-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.travel-details-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+}
+
+.zoom-controls {
+    position: absolute;
+    z-index: 450;
+    right: 24px;
+    bottom: $carousel-height + 2 * $edge;
+}
+
+// ── Steps carousel: a block at the bottom of the map, like the home panel ──
+
+.steps-carousel {
+    position: absolute;
+    z-index: 450;
+    left: $edge;
+    right: $edge;
+    bottom: $edge;
+    height: $carousel-height;
+    border-radius: 24px;
+    background: var(--os-surface);
+    box-shadow: var(--os-shadow);
+    overflow: hidden;
+
+    // Mobile: bottom sheet, like the home one
+    @media (max-width: 767.98px) {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: $carousel-height-mobile;
+        border-radius: 26px 26px 0 0;
+        box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
+    }
+}
+
+.steps-swiper {
+    padding: 0.5rem;
+}
+
+swiper-slide {
+    padding: 0.5rem;
 }
 
 // "Go to first / last step" arrows over the carousel
@@ -62,92 +200,54 @@
     }
 }
 
+// ── Step cards ─────────────────────────────────────────────────────────────
 
-.mySwiper {
-    padding: 0.5rem;
-}
-
-swiper-slide {
-    padding: 0.5rem;
-}
-
-
-.cover {
-    position: relative;
-}
-
-
-.height-100 {
-    height: 100%;
-}
-
-.width-100 {
-    width: 100%;
-}
-
-
-.add-step-card {
+.step-card {
     cursor: pointer;
-    border-radius: 16px;
-    border: 2px dashed rgba(0,0,0,0.2);
-    background: rgba(0,0,0,0.02);
-    transition: border-color 0.2s, background 0.2s;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--os-surface);
+    box-shadow: var(--os-shadow);
+    transition: transform 0.15s, box-shadow 0.15s;
 
     &:hover {
-        border-color: var(--mdc-filled-button-container-color, #6750a4);
-        background: rgba(103, 80, 164, 0.05);
+        transform: translateY(-2px);
+    }
+
+    // Unpublished steps: dimmed, greyscale cover, actions stay fully usable
+    &--unpublished .step-cover {
+        filter: grayscale(0.7);
+        opacity: 0.75;
+    }
+
+    &--add {
+        border: 2px dashed var(--os-outline-variant);
+        background: var(--os-surface);
+        color: var(--os-on-surface-variant);
+        font-size: 0.9rem;
+        transition: border-color 0.2s, background 0.2s;
+
+        &:hover {
+            border-color: var(--os-primary);
+            background: var(--os-surface-container);
+        }
     }
 }
 
-.add-step-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    gap: 12px;
-    color: rgba(0,0,0,0.45);
-    font-size: 0.9rem;
-}
-
-.add-step-icon {
+.step-card-add-icon {
     font-size: 3rem;
     width: 3rem;
     height: 3rem;
 }
 
-
-// ── Step cards ─────────────────────────────────────────────────────────────
-.step-card {
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    transition: transform 0.15s, box-shadow 0.15s;
-
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-    }
-}
-
 .step-cover {
     position: relative;
-    flex: 1;
     min-height: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
     padding: 10px 12px;
-    background-color: var(--mdc-filled-button-container-color);
-    background-size: cover;
-    background-position: center;
+    background: var(--os-primary) center / cover no-repeat;
     color: #fff;
-    cursor: pointer;
 
+    // Dark gradient under the text
     &::before {
         content: "";
         position: absolute;
@@ -160,21 +260,11 @@ swiper-slide {
     }
 }
 
-.step-badges {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
 .step-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
     padding: 3px 10px;
     border-radius: 999px;
-    // White pill with green text, like the card action buttons
-    background: #fff;
-    color: var(--mdc-filled-button-container-color);
+    background: var(--os-surface);
+    color: var(--os-primary);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     font-size: 12px;
     font-weight: 500;
@@ -206,17 +296,8 @@ swiper-slide {
 }
 
 .step-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
     font-size: 12px;
     opacity: 0.95;
-
-    span {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-    }
 
     mat-icon {
         font-size: 14px;
@@ -226,224 +307,6 @@ swiper-slide {
     }
 }
 
-.hide-mobile {
-    display: none !important;
-}
-
-@media (min-width: 768px) {
-    .hide-mobile {
-        display: inline-flex !important;
-    }
-}
-
-.step-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 6px;
-}
-
-.step-actions {
-    display: flex;
-    gap: 6px;
-    // Theme green captured here, before the buttons override the token below
-    --theme-primary: var(--mdc-filled-button-container-color);
-
-    // White buttons with a green icon
-    .icon-btn {
-        @include white-icon-btn(34px, 18px);
-    }
-}
-
-// Unpublished steps: dimmed, greyscale cover, actions stay fully usable
-.step-card.card-unpublished .step-cover {
-    filter: grayscale(0.7);
-    opacity: 0.75;
-}
-
-// ── Travel header (above the map) ──────────────────────────────────────────
-.travel-header {
-    position: relative;
-    flex: none;
-    // Above the Leaflet panes and controls, for the details panel
-    z-index: 1001;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    // Theme green captured before the buttons override the token
-    --theme-primary: var(--mdc-filled-button-container-color);
-}
-
-.header-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 54px;
-    padding: 6px 12px 6px 14px;
-}
-
-// Photo + title: one clickable area toggling the details
-.header-toggle {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.header-title {
-    min-width: 0;
-    margin: 0;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    @media (min-width: 768px) {
-        font-size: 1.45rem;
-    }
-}
-
-// Small round photo of the travel; green ring while the details are open
-.header-thumb {
-    flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background-color: var(--theme-primary);
-    background-size: cover;
-    background-position: center;
-    position: relative;
-    box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, 0.3);
-    transition: box-shadow 0.2s, transform 0.1s;
-
-    &.open {
-        box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--theme-primary);
-    }
-
-    // Press feedback
-    .header-toggle:active & {
-        transform: scale(0.9);
-    }
-}
-
-// Small "i" badge on the photo: shows that it opens the details
-.thumb-badge {
-    position: absolute;
-    right: -5px;
-    bottom: -5px;
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
-    line-height: 18px;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--theme-primary);
-}
-
-// Subscribe to push notifications: outlined when off, filled green when on
-.subscribe-btn {
-    flex: none;
-    --mdc-filled-button-container-color: #fff;
-    --mdc-filled-button-label-text-color: var(--theme-primary);
-    border: 1px solid var(--theme-primary);
-    // Compact: 32px high, small label
-    --mdc-filled-button-container-height: 32px;
-    --mdc-filled-button-label-text-size: 13px;
-    padding: 0 12px;
-    min-width: 0;
-
-    &.is-active {
-        --mdc-filled-button-container-color: var(--theme-primary);
-        --mdc-filled-button-label-text-color: #fff;
-    }
-}
-
-// Details dropped over the map, under the header bar
-.travel-details {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    // Mobile: compact, the map must stay visible below
-    max-height: 45vh;
-    overflow-y: auto;
-    padding: 10px 16px 12px;
-    background: #fff;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
-
-    @media (min-width: 768px) {
-        gap: 20px;
-        max-height: 60vh;
-        padding: 12px 16px 16px;
-    }
-}
-
-.details-photo {
-    flex: none;
-    // Mobile: small thumbnail beside the text
-    width: 100px;
-    height: 100px;
-    border-radius: 12px;
-    background-color: var(--theme-primary);
-    background-size: cover;
-    background-position: center;
-
-    @media (min-width: 768px) {
-        width: 280px;
-        height: auto;
-        aspect-ratio: 16 / 9;
-    }
-}
-
-.details-text {
-    flex: 1;
-    min-width: 0;
-}
-
-.details-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    color: var(--theme-primary);
-    font-size: 14px;
-    font-weight: 500;
-
-    span {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-    }
-}
-
-.details-desc {
-    margin: 6px 0 0;
-    color: rgba(0, 0, 0, 0.85);
-    font-size: 14px;
-    line-height: 1.45;
-
-    @media (min-width: 768px) {
-        margin-top: 10px;
-        font-size: 15px;
-        line-height: 1.5;
-    }
-    white-space: pre-line;
+.step-actions .icon-btn {
+    @include white-icon-btn(34px, 18px);
 }

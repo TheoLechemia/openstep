@@ -1,7 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterModule, RouterOutlet } from '@angular/router';
 
-import {MatToolbarModule} from '@angular/material/toolbar';
 import {MatIconModule} from '@angular/material/icon';
 import { InfodialogComponent } from './infodialog/infodialog.component';
 import { LoginDialogComponent } from './login-dialog/login-dialog.component';
@@ -20,12 +19,14 @@ import { filter, switchMap } from 'rxjs';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterLink, RouterModule, CommonModule, MatButtonModule, RouterOutlet, MatToolbarModule, MatIconModule, MatMenuModule, InfodialogComponent],
+  imports: [RouterLink, RouterModule, CommonModule, MatButtonModule, RouterOutlet, MatIconModule, MatMenuModule, InfodialogComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit {
   public appName = "";
+  /** Pages with a full screen map, under the floating header: home, travel, step */
+  public isFullScreen = true;
   constructor(private _appConfig: ConfigService, public auth: AuthService, private _router: Router){
     this.appName =  this._appConfig.config.APP_NAME;
   }
@@ -33,6 +34,13 @@ export class AppComponent implements OnInit {
   private readonly _push = inject(PushNotificationService);
 
   ngOnInit(): void {
+    this._router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd)
+    ).subscribe(e => {
+      const path = e.urlAfterRedirects.split('?')[0];
+      this.isFullScreen = path === '/' || /^\/travel\/[^/]+(\/step\/[^/]+)?$/.test(path);
+    });
+
     // On login (or startup with a saved session): attach this browser to the
     // account, to receive the notifications of the travels it follows
     this.auth.user$.pipe(

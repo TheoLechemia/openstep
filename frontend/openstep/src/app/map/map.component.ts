@@ -16,13 +16,17 @@ export class MapComponent implements OnInit, OnChanges {
   constructor(public mapService: MapService) {}
   @Input() geojson: any;
   @Input() pointToLayer: any;
+  /** False to draw your own zoom buttons */
+  @Input() zoomControl = true;
+  /** Framing of the layer, e.g. padding to leave room for floating panels */
+  @Input() fitOptions?: L.FitBoundsOptions;
   @Output() layerLoaded = new EventEmitter<any>();
   public map: L.Map;
   // @ViewChild('map') mapContainer: ElementRef;
   @ViewChild('map', { static: true }) mapContainer: ElementRef;
 
   ngOnInit(): void {    
-    this.mapService.map = L.map(this.mapContainer.nativeElement).setView([51.505, -0.09], 12);
+    this.mapService.map = L.map(this.mapContainer.nativeElement, { zoomControl: this.zoomControl }).setView([51.505, -0.09], 12);
 
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}', {
 	attribution: 'Tiles &copy; Esri',
@@ -41,7 +45,7 @@ export class MapComponent implements OnInit, OnChanges {
       
       if(this.mapService.map) {
         this.mapService.map.addLayer(layer);
-        this.mapService.map.fitBounds(layer.getBounds())
+        this.mapService.map.fitBounds(layer.getBounds(), this.fitOptions)
 
       }
       

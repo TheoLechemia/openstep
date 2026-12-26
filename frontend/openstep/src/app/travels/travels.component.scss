@@ -1,85 +1,413 @@
-#map-container {
-    height: 35% ;
+// Home: full screen map, with floating panels over it.
+// Colors: theme variables only (--os-*, see styles.scss).
+
+$panel-width: 400px;
+$edge: 16px;
+$header-space: 84px; // floating header (app.component) + gap
+
+:host {
+  display: block;
+  height: 100%;
 }
 
-@media (min-width: 768px) {
-    #map-container {
-        height: 100% ;
-    }
+.home {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: var(--os-on-surface);
+  font: 400 14px/1.4 Roboto, sans-serif;
 }
 
-#list-container {
-    height: 65% ;
-    overflow-y: auto;
+.home-map {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
-@media (min-width: 768px) {
-    #list-container {
-        height: 100% ;
-    }
+button {
+  font: inherit;
+  color: inherit;
 }
 
-
-.travel-container {
-    // width: 200px;
-    position: relative;
-    max-height: 400px;
-    text-align: center;
+button,
+a {
+  &:focus-visible {
+    outline: 3px solid var(--os-accent);
+    outline-offset: 2px;
+  }
 }
 
-.card-img {
-  height: 180px;
+// ── Shared pieces (.pill-btn, .zoom-controls: styles.scss) ────────────────
+
+.countdown-badge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--os-accent);
+  color: var(--os-on-surface);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+// Dark gradient under the text written over a photo
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgba(0, 0, 0, 0.75) 88%);
+  pointer-events: none;
+}
+
+.serif {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}
+
+// ── Desktop panel ─────────────────────────────────────────────────────────
+
+.panel {
+  position: absolute;
+  z-index: 450;
+  left: $edge;
+  top: $header-space;
+  bottom: $edge;
+  width: $panel-width;
+  border-radius: 24px;
+  background: var(--os-surface);
+  box-shadow: var(--os-shadow);
+  overflow: hidden;
+}
+
+.panel-scroll {
+  min-height: 0;
+  padding-top: $edge;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--os-outline-variant) transparent;
+}
+
+.hero {
+  position: relative;
+  height: 216px;
+  margin: 0 $edge 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--os-primary);
+  color: #fff;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
-.page-container {
-    height: 100%;
+.hero-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
-.img-container {
-    width: 100%;
-    height: 300px;
-    background-size: cover;
-    background-position: center center;
-     border-radius: var(--mdc-elevated-card-container-shape, var(--mat-app-corner-medium));
+.hero-footer {
+  position: absolute;
+  left: $edge;
+  right: 14px;
+  bottom: 14px;
+  pointer-events: none;
 
-}
-
-
-.travel-container {
-    position: relative;
-}
-
-.bottom {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.visibility-badge {
-  border-radius: 12px;
-  padding: 2px 8px;
-  background: rgba(0,0,0,0.08);
-
-  &.public {
-    background: rgba(76, 175, 80, 0.12);
-    color: #2e7d32;
+  .pill-btn {
+    pointer-events: auto;
   }
 }
 
-.travel-card {
+.hero-text {
+  min-width: 0;
+}
+
+.hero-title {
+  @extend .serif;
+  margin: 0 0 4px;
+  font-size: 21px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.hero-date {
+  margin: 0;
+}
+
+.travel-list-year {
+  padding: 4px 8px 8px;
+}
+
+.travel-list-year-title {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--os-on-surface-variant);
+}
+
+.travel-list-item {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
 
   &:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 10px rgba(0,0,0,0.15);
+    background: var(--os-surface-container);
+  }
+
+  &--selected,
+  &--selected:hover {
+    background: var(--os-secondary-container);
   }
 }
 
-.travel-name {
-  margin: 8px 0 4px;
-  font-size: 1.1rem;
-  font-weight: 600;
+.travel-list-item-photo {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: cover;
+
+  // Placeholder of a travel without photo
+  &:not(img) {
+    background: var(--os-primary);
+  }
+}
+
+.travel-list-item-text {
+  min-width: 0;
+}
+
+.travel-list-item-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.travel-list-item-meta {
+  color: var(--os-on-surface-variant);
+}
+
+.credits {
+  margin: 0;
+  padding: 8px 20px 12px;
+  border-top: 1px solid var(--os-outline-variant);
+  font-size: 11px;
+  color: var(--os-on-surface-variant);
+
+  a {
+    color: var(--os-primary);
+  }
+}
+
+// ── Selected travel ──────────────────────────────────────────────────────
+
+.selection-title {
+  @extend .serif;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--os-primary);
+}
+
+.selection-meta {
+  margin: 0;
+  color: var(--os-on-surface-variant);
+}
+
+.selection-desc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.selection-photo {
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.selection-text {
+  min-width: 0;
+}
+
+// Desktop: card at the bottom of the map, right of the panel
+.selection-card {
+  position: absolute;
+  z-index: 450;
+  left: $edge + $panel-width + 24px;
+  right: 88px;
+  bottom: 24px;
+  max-width: 620px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--os-surface);
+  box-shadow: var(--os-shadow);
+
+  .selection-photo {
+    width: 168px;
+    height: 148px;
+  }
+
+  // Room for the close button
+  .selection-text {
+    padding: 4px 40px 0 0;
+  }
+}
+
+.close-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zoom-controls {
+  position: absolute;
+  z-index: 450;
+  right: 24px;
+  bottom: 32px;
+}
+
+// ── Mobile bottom sheet ───────────────────────────────────────────────────
+
+.sheet {
+  position: absolute;
+  z-index: 450;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 300px;
+  border-radius: 26px 26px 0 0;
+  background: var(--os-surface);
+  box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
+  transition: height 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
+
+  &--expanded {
+    height: calc(100% - #{$header-space});
+  }
+}
+
+.sheet-header {
+  padding: 12px 12px 10px 20px;
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.sheet-list {
+  min-height: 0;
+  overflow-y: auto;
+
+  .travel-list-item-photo {
+    width: 72px;
+    height: 72px;
+  }
+
+  .travel-list-item-title {
+    font-size: 16px;
+  }
+}
+
+.travel-carousel {
+  min-height: 0;
+  padding: 0 $edge 20px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: $edge;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.travel-carousel-item {
+  position: relative;
+  width: 208px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--os-primary);
+  color: #fff;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.travel-carousel-item-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.travel-carousel-item-text {
+  position: absolute;
+  left: 14px;
+  right: 12px;
+  bottom: 14px;
+}
+
+.travel-carousel-item-title {
+  @extend .serif;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.travel-carousel-item-meta {
+  font-size: 13px;
+}
+
+.sheet-selection {
+  min-height: 0;
+  padding: 0 $edge 20px;
+
+  .selection-body {
+    min-height: 0;
+  }
+
+  .selection-photo {
+    width: 124px;
+    height: 100%;
+    max-height: 190px;
+  }
+
+  .selection-title {
+    font-size: 21px;
+  }
+
+  .selection-actions .pill-btn {
+    height: 48px;
+    line-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
 }

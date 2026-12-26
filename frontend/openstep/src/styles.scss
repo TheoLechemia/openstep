@@ -49,6 +49,23 @@ $openstep-theme: mat.define-theme((
   @include mat.all-component-themes($openstep-theme);
 }
 
+:root {
+  // Theme roles as plain CSS variables, for the custom (non Material) UI:
+  // floating header, home panel… All come from the theme above.
+  --os-primary: #{mat.get-theme-color($openstep-theme, primary)};
+  --os-on-primary: #{mat.get-theme-color($openstep-theme, on-primary)};
+  --os-surface: #{mat.get-theme-color($openstep-theme, surface)};
+  --os-on-surface: #{mat.get-theme-color($openstep-theme, on-surface)};
+  --os-on-surface-variant: #{mat.get-theme-color($openstep-theme, on-surface-variant)};
+  --os-surface-container: #{mat.get-theme-color($openstep-theme, surface-container)};
+  --os-surface-container-high: #{mat.get-theme-color($openstep-theme, surface-container-high)};
+  --os-secondary-container: #{mat.get-theme-color($openstep-theme, secondary-container)};
+  --os-outline-variant: #{mat.get-theme-color($openstep-theme, outline-variant)};
+  // Orange of the "last step" marker animation, reused as the highlight color
+  --os-accent: rgb(255, 136, 0);
+  --os-shadow: 0 6px 20px color-mix(in srgb, var(--os-primary) 22%, transparent);
+}
+
 body {
   background-color: var(--mat-app-background-color);
 }
@@ -102,7 +119,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 	50% { box-shadow: 0 0 0 6px var(--mdc-fab-container-color);} 
 }
 @keyframes flash {
-	50% { box-shadow: 0 0 0 6px rgb(255, 136, 0), 0 0 0 8px rgba(255, 136, 0, 0.527);} 
+	50% { box-shadow: 0 0 0 6px var(--os-accent), 0 0 0 8px rgba(255, 136, 0, 0.527);}
 }
 .observation-marker-container:hover>.hover-detail{
 display: block;
@@ -362,6 +379,140 @@ mat-icon {
       margin-top: 8px;
       padding: 6px 12px;
       font-size: 13px;
+    }
+  }
+}
+
+
+// ── Home map: travel pins and selected travel route (see travels.component) ─
+// Leaflet markers live outside Angular components, hence global styles.
+.travel-pin {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--os-surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--os-primary) 35%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s;
+
+  &:hover {
+    transform: scale(1.06);
+  }
+
+  // Tip of the pin, under the photo
+  &::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 45px;
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    transform: rotate(45deg);
+    z-index: -1;
+  }
+
+  &--selected {
+    background: var(--os-accent);
+  }
+
+  .travel-pin-photo {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--os-primary) center / cover no-repeat;
+  }
+
+  .travel-pin-count {
+    position: absolute;
+    right: -8px;
+    top: -6px;
+    min-width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border-radius: 12px;
+    background: var(--os-primary);
+    color: var(--os-on-primary);
+    font: 500 13px/24px Roboto, sans-serif;
+    text-align: center;
+  }
+}
+
+.travel-route-casing {
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.travel-route {
+  stroke: var(--os-primary);
+  stroke-width: 3;
+}
+
+
+// ── Floating UI over full screen maps (home, travel) ───────────────────────
+// Rounded buttons: tonal by default, --primary filled, --light on photos
+.pill-btn {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--os-surface-container-high);
+  color: var(--os-primary);
+  font: 500 14px/44px Roboto, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
+
+  &--primary {
+    background: var(--os-primary);
+    color: var(--os-on-primary);
+
+    &:hover {
+      filter: brightness(1.15);
+      color: var(--os-on-primary);
+    }
+  }
+
+  &--light {
+    background: var(--os-surface);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+// Zoom buttons replacing the Leaflet ones (position: set by the page)
+.zoom-controls {
+  border-radius: 16px;
+  background: var(--os-surface);
+  box-shadow: var(--os-shadow);
+  overflow: hidden;
+
+  button {
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: var(--os-surface);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--os-surface-container);
     }
   }
 }

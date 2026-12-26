@@ -1,60 +1,62 @@
-<header class="travel-header">
-    <div class="header-bar">
-        <!-- Title toggles the travel details (photo, dates, description) -->
-        <button type="button" class="header-toggle" (click)="detailsOpen = !detailsOpen"
+<!-- Full screen map, with the travel card and the steps carousel floating over it -->
+<app-map class="travel-map" [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)"
+         [zoomControl]="false" [fitOptions]="fitOptions"></app-map>
+
+<!-- Travel card, under the floating app header -->
+<header class="travel-header d-flex flex-column">
+    <div class="travel-header-bar d-flex flex-shrink-0 align-items-center gap-2">
+        <!-- Photo + name: toggles the travel details (photo, description) -->
+        <button type="button" class="travel-header-toggle d-flex flex-grow-1 align-items-center gap-3 text-start"
+                (click)="detailsOpen = !detailsOpen"
                 [attr.aria-expanded]="detailsOpen" aria-controls="travel-details"
                 [attr.title]="detailsOpen ? 'Hide travel info' : 'Show travel info'">
-            <span class="header-thumb" [class.open]="detailsOpen"
-                  [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null">
-                <mat-icon class="thumb-badge" aria-hidden="true">info</mat-icon>
+            <span class="travel-header-thumb flex-shrink-0"
+                  [style.background-image]="travel.main_photo ? 'url(' + travel.main_photo + ')' : null"></span>
+            <span class="travel-header-text d-flex flex-column">
+                <h1 class="travel-header-title">{{ travel.name }}</h1>
+                <span class="travel-header-meta">
+                    @if (travel.start_date) {
+                        {{ travel.start_date | date: 'dd MMM yyyy' }}
+                        @if (travel.end_date) { → {{ travel.end_date | date: 'dd MMM yyyy' }} }
+                        ·
+                    }
+                    {{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}
+                </span>
             </span>
-            <h1 class="header-title">{{ travel.name }}</h1>
+            <mat-icon class="ms-auto flex-shrink-0" aria-hidden="true">
+                {{ detailsOpen ? 'expand_less' : 'expand_more' }}
+            </mat-icon>
         </button>
         @if (notifAvailable) {
-            <button mat-flat-button class="subscribe-btn" [class.is-active]="notifSubscribed"
+            <button class="pill-btn flex-shrink-0" [class.pill-btn--primary]="!notifSubscribed"
                     [disabled]="notifBusy" (click)="toggleNotifications()"
                     [attr.aria-pressed]="notifSubscribed"
                     [attr.title]="notifSubscribed ? 'Stop notifications for this travel' : 'Get notified of new steps'">
-                {{ notifSubscribed ? 'Subscribed' : 'Subscribe' }}
+                {{ notifSubscribed ? 'Following' : 'Follow' }}
             </button>
         }
     </div>
 
-    <!-- Travel details, dropped over the map so that it does not move -->
+    <!-- Travel details, unfolded in the card -->
     @if (detailsOpen) {
-        <div id="travel-details" class="travel-details">
+        <div id="travel-details" class="travel-details d-flex flex-column gap-3">
             @if (travel.main_photo) {
-                <div class="details-photo" [style.background-image]="'url(' + travel.main_photo + ')'"></div>
+                <img class="travel-details-photo" [src]="travel.main_photo" alt="">
             }
-            <div class="details-text">
-                <div class="details-meta">
-                    @if (travel.start_date) {
-                        <span>
-                            <mat-icon>calendar_month</mat-icon>
-                            {{ travel.start_date | date: 'dd MMM yyyy' }}
-                            @if (travel.end_date) { → {{ travel.end_date | date: 'dd MMM yyyy' }} }
-                        </span>
-                    }
-                    <span>
-                        <mat-icon>place</mat-icon>
-                        {{ nonPositionelSteps.length }} step{{ nonPositionelSteps.length > 1 ? 's' : '' }}
-                    </span>
-                </div>
-                @if (travel.description) {
-                    <p class="details-desc">{{ travel.description }}</p>
-                }
-            </div>
+            @if (travel.description) {
+                <p class="travel-details-desc">{{ travel.description }}</p>
+            }
         </div>
     }
 </header>
 
-<div id="map-container">
-      <app-map [geojson]="steps" [pointToLayer]="pointToLayer.bind(this)"  ></app-map>
-
+<div class="zoom-controls d-none d-md-flex flex-column">
+    <button class="d-flex align-items-center justify-content-center" (click)="mapService.map.zoomIn()" aria-label="Zoom in"><mat-icon>add</mat-icon></button>
+    <button class="d-flex align-items-center justify-content-center" (click)="mapService.map.zoomOut()" aria-label="Zoom out"><mat-icon>remove</mat-icon></button>
 </div>
-    
 
-<div id="caroussel-container">
+<!-- Steps carousel, at the bottom of the map -->
+<div class="steps-carousel">
   @if (!atStart) {
     <button mat-flat-button class="nav-arrow nav-arrow--start" aria-label="Go to first step" (click)="goToStart()">
       <mat-icon>keyboard_double_arrow_left</mat-icon>
@@ -66,30 +68,25 @@
     </button>
   }
 
-  <swiper-container 
-    init="false"
-    class="mySwiper height-100" 
-    >
-
-
+  <swiper-container init="false" class="steps-swiper h-100">
     @for (step of nonPositionelSteps; track step.id) {
-        <swiper-slide class="height-100">
-            <mat-card class="step-card height-100 width-100" [class.card-unpublished]="!step.properties.published"
+        <swiper-slide class="h-100">
+            <mat-card class="step-card h-100 w-100" [class.step-card--unpublished]="!step.properties.published"
                       (click)="goToDetail(step.id)">
-                <div class="step-cover"
+                <div class="step-cover d-flex flex-column flex-grow-1 justify-content-between"
                      [style.background-image]="step.properties.first_image?.src ? 'url(' + step.properties.first_image.src + ')' : null">
-                    <div class="step-top">
-                        <div class="step-badges">
+                    <div class="d-flex justify-content-between align-items-start gap-1">
+                        <div class="d-flex flex-wrap gap-1">
                             @if (step.properties.day_of_travel != null) {
-                                <span class="step-badge">Day {{ step.properties.day_of_travel }}</span>
+                                <span class="step-badge d-inline-flex align-items-center gap-1">Day {{ step.properties.day_of_travel }}</span>
                             }
                             @if (!step.properties.published) {
-                                <span class="step-badge step-badge--draft">
+                                <span class="step-badge step-badge--draft d-inline-flex align-items-center gap-1">
                                     <mat-icon>visibility_off</mat-icon> Draft
                                 </span>
                             }
                         </div>
-                        <div class="step-actions" (click)="$event.stopPropagation()">
+                        <div class="step-actions d-flex gap-1" (click)="$event.stopPropagation()">
                             <button mat-flat-button class="icon-btn" aria-label="Show on map"
                                     (click)="mapService.zoomOnLayer(step.id)">
                                 <mat-icon>map</mat-icon>
@@ -102,15 +99,15 @@
                             }
                         </div>
                     </div>
-                    <div class="step-info">
+                    <div>
                         <h4 class="step-title">{{ step.properties.name }}</h4>
-                        <div class="step-meta">
+                        <div class="step-meta d-flex flex-wrap row-gap-1 column-gap-2">
                             @if (step.properties.country) {
-                                <span><mat-icon>place</mat-icon>{{ step.properties.country }}</span>
+                                <span class="d-inline-flex align-items-center gap-1"><mat-icon>place</mat-icon>{{ step.properties.country }}</span>
                             }
-                            <span><mat-icon>calendar_month</mat-icon>{{ step.properties.date | date: 'dd MMM yyyy' }}</span>
-                            <span class="hide-mobile"><mat-icon>photo_camera</mat-icon>{{ step.properties.medias.length }}</span>
-                            <span class="hide-mobile"><mat-icon>chat</mat-icon>{{ step.properties.comments.length }}</span>
+                            <span class="d-inline-flex align-items-center gap-1"><mat-icon>calendar_month</mat-icon>{{ step.properties.date | date: 'dd MMM yyyy' }}</span>
+                            <span class="d-none d-md-inline-flex align-items-center gap-1"><mat-icon>photo_camera</mat-icon>{{ step.properties.medias.length }}</span>
+                            <span class="d-none d-md-inline-flex align-items-center gap-1"><mat-icon>chat</mat-icon>{{ step.properties.comments.length }}</span>
                         </div>
                     </div>
                 </div>
@@ -118,16 +115,14 @@
         </swiper-slide>
     }
     @if (isOwner) {
-      <swiper-slide class="height-100">
-        <mat-card class="step-card height-100 width-100 add-step-card" (click)="openAddStep()">
-          <div class="add-step-inner">
-            <mat-icon class="add-step-icon">add_location_alt</mat-icon>
+      <swiper-slide class="h-100">
+        <mat-card class="step-card step-card--add h-100 w-100" (click)="openAddStep()">
+          <div class="h-100 d-flex flex-column align-items-center justify-content-center gap-3">
+            <mat-icon class="step-card-add-icon">add_location_alt</mat-icon>
             <span>Add a step</span>
           </div>
         </mat-card>
       </swiper-slide>
     }
-
-
-</swiper-container>
+  </swiper-container>
 </div>

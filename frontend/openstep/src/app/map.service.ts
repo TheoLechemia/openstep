@@ -15,7 +15,12 @@ export class MapService {
     return marker;
   }
 
-  zoomOnLayer(idStep, zoomLevel=12) {
+  /**
+   * Highlight a step and center the map on it.
+   * offset: where the step should be on screen, from the center (px), e.g. to
+   * keep it clear of a floating panel.
+   */
+  zoomOnLayer(idStep, zoomLevel=12, offset: L.PointExpression = [0, 0]) {
     
     // reset layer style not working ...    
     for(let key in this.layers) {      
@@ -28,7 +33,8 @@ export class MapService {
     layer.setIcon(selectedIcon);
     
     if(layer) {
-      this.map.setView(layer.getLatLng(), zoomLevel)
+      const center = this.map.project(layer.getLatLng(), zoomLevel).subtract(L.point(offset));
+      this.map.setView(this.map.unproject(center, zoomLevel), zoomLevel)
     }
     
   }

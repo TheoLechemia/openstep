@@ -1,94 +1,171 @@
+// Step page: full screen map, with the step panel floating over it (like the
+// home and travel pages). Colors: theme variables only (--os-*, see styles.scss).
 @use '@angular/material' as mat;
 
-#map-container {
-    height: 35% ;
+$edge: 16px;
+$header-space: 84px; // floating app header (app.component) + gap
+$panel-width: 400px;
+
+:host {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    color: var(--os-on-surface);
 }
 
-@media (min-width: 768px) {
-    #map-container {
-        height: 100% ;
+.step-map {
+    position: absolute;
+    inset: 0;
+    display: block;
+}
+
+.zoom-controls {
+    position: absolute;
+    z-index: 450;
+    right: 24px;
+    bottom: 32px;
+}
+
+button,
+a {
+    &:focus-visible {
+        outline: 3px solid var(--os-accent);
+        outline-offset: 2px;
     }
 }
 
+// ── Step panel ─────────────────────────────────────────────────────────────
 
-#detail-container {
-    height: 65% ;
+.step-panel {
+    position: absolute;
+    z-index: 450; // over the Leaflet panes, under the app header
+    left: $edge;
+    top: $header-space;
+    bottom: $edge;
+    width: $panel-width;
+    border-radius: 24px;
+    background: var(--os-surface);
+    box-shadow: var(--os-shadow);
+    overflow: hidden;
+
+    // Mobile: bottom sheet, like the home one, the map stays visible above
+    @media (max-width: 767.98px) {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        width: auto;
+        height: 60%;
+        border-radius: 26px 26px 0 0;
+        box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
+    }
+}
+
+.step-panel-nav {
+    padding: 12px 12px 8px $edge;
+}
+
+.step-panel-scroll {
+    min-height: 0;
+    padding: 0 $edge $edge;
     overflow-y: auto;
-    overflow-x: hidden; /* Empêche le scroll horizontal causé par .left/.right */
+    scrollbar-width: thin;
+    scrollbar-color: var(--os-outline-variant) transparent;
 }
 
-@media (min-width: 768px) {
-    #detail-container {
-        height: 100% ;
+// Back to the travel: tonal pill with the travel name
+.back-link {
+    min-width: 0;
+    height: 40px;
+    padding: 0 14px 0 10px;
+    border-radius: 20px;
+    background: var(--os-surface-container-high);
+    color: var(--os-primary);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: filter 0.15s;
+
+    &:hover {
+        filter: brightness(0.96);
+        color: var(--os-primary);
+    }
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
     }
 }
 
-.description-padding {
-    padding: 0.5rem 1rem 0rem 1rem;
+.back-link-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-.head-step {
-    text-align: center;
+// Round icon button: tonal, or --primary filled
+.round-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--os-surface-container-high);
+    cursor: pointer;
+    transition: filter 0.15s;
 
-}
-.desc{
-    text-align: justify;
-}
-
-
-
-#main {
-    touch-action: none;
-    user-select: none;
-}
-
-#left-swipper {
-    background: linear-gradient(90deg, rgba(0,0,0,0.7679446778711485) 0%, rgba(0,0,0,0) 43%);
-    position: absolute;
-    height: 100vh;
-    width: 30%;
-    z-index: 1000;
-    display: none;
-  }
-
-.left {
-    z-index: 1000;
-    // display: block;
-    position: absolute;
-    left: 0%;
-    border-top-left-radius: 0px;
-    border-bottom-left-radius: 0px;
-}
-
-.btn-steps {
-    opacity: 0.8;
-    width: 30px;
-}
-
-.right {
-    z-index: 1000;
-    border-top-right-radius: 0px;
-    border-bottom-right-radius: 0px;
-    position: absolute;
-    right: 0%;
-}
-
-@media (min-width: 768px) {
-    .right {
-        position: relative;
-        right: -48%;
+    &:hover:not(:disabled) {
+        filter: brightness(0.96);
     }
-    .left {
-        position: relative;
-        left: -48%;
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    &--primary {
+        background: var(--os-primary);
+
+        mat-icon {
+            color: var(--os-on-primary) !important;
+        }
     }
 }
 
-.center {
-      width: 50%;
-  margin: 0 auto;
+// ── Step content ───────────────────────────────────────────────────────────
+
+.step-header {
+    padding: 8px 0 4px;
 }
 
+.step-title {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--os-primary);
+}
+
+.step-meta {
+    font-size: 14px;
+    color: var(--os-on-surface-variant);
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+.step-desc {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-line;
+}
 
 // ── Media grid (X / Bluesky style) ─────────────────────────────────────────
 // Fixed 16:9 frame whatever the photos' size; 1 to 4 tiles, "+N" expands.
@@ -98,7 +175,7 @@
     grid-template-rows: 1fr 1fr;
     gap: 3px;
     aspect-ratio: 16 / 9;
-    margin: 0.75rem 1rem 0;
+    margin-top: $edge;
     border-radius: 16px;
     overflow: hidden;
 
@@ -127,7 +204,7 @@
     min-height: 0;
     overflow: hidden;
     cursor: pointer;
-    background: rgba(0, 0, 0, 0.08);
+    background: var(--os-surface-container);
 
     img,
     video {
@@ -152,16 +229,13 @@
     transform: translate(-50%, -50%);
     width: 48px;
     height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border-radius: 50%;
-    background: var(--mdc-filled-button-container-color);
+    background: var(--os-primary);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     pointer-events: none;
 
     mat-icon {
-        color: #fff !important;
+        color: var(--os-on-primary) !important;
         font-size: 30px;
         width: 30px;
         height: 30px;
@@ -171,55 +245,57 @@
 .more-overlay {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: rgba(0, 0, 0, 0.5);
     color: #fff;
     font-size: 1.8rem;
     font-weight: 500;
 }
 
-/* Comment form */
-.comment-form {
-    border: 1px solid;
-    border-radius: 12px;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+// ── Comments ───────────────────────────────────────────────────────────────
+
+.comments {
+    margin-top: 24px;
+    padding-top: $edge;
+    border-top: 1px solid var(--os-outline-variant);
 }
 
-.comment-form-title {
-    display: flex;
-    align-items: center;
-    font-weight: 600;
-    color: rgba(0, 0, 0, 0.65);
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-    letter-spacing: 0.01em;
+.comments-title {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 500;
 
     mat-icon {
-        font-size: 1.1rem;
-        width: 1.1rem;
-        height: 1.1rem;
-        opacity: 0.7;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
     }
+}
+
+.comment {
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--os-surface-container);
+}
+
+.comment-message {
+    margin: 0;
+    font-size: 14px;
+    white-space: pre-line;
+}
+
+.comment-meta {
+    font-size: 12px;
+    color: var(--os-on-surface-variant);
+}
+
+.comment-form {
+    margin-top: 4px;
 }
 
 // Comment textarea: compact, small text
 .comment-field {
     @include mat.form-field-density(-3);
     font-size: 0.85rem;
-}
-
-// Name + send button, aligned right under the comment
-.comment-form-footer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    margin-top: 0.5rem;
 }
 
 // Optional author name: compact, discreet field
@@ -241,52 +317,5 @@
         width: 18px;
         height: 18px;
         padding: 0 4px 0 8px;
-    }
-}
-
-
-.edit-step-btn {
-    margin-top: 0.5rem;
-}
-
-// Back to travel: discreet tinted pill in the theme color
-.back-row {
-    padding: 0.75rem 1rem 0;
-}
-
-.back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 5px 14px 5px 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--mdc-filled-button-container-color) 10%, transparent);
-    color: var(--mdc-filled-button-container-color);
-    font-size: 0.85rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background 0.15s;
-
-    span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    mat-icon {
-        flex: none;
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        transition: transform 0.15s;
-    }
-
-    &:hover {
-        background: color-mix(in srgb, var(--mdc-filled-button-container-color) 18%, transparent);
-
-        mat-icon {
-            transform: translateX(-2px);
-        }
     }
 }

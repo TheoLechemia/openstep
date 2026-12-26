@@ -35,6 +35,9 @@ services:
       context: ./frontend/openstep
       # Use the 'dev' stage: node image running ng serve
       target: dev
+    # Own tag: otherwise a production build (same image name) replaces it,
+    # and `up` without --build starts nginx instead of ng serve
+    image: openstep-frontend:dev
     ports:
       - "${FRONTEND_PORT}:4200"
     # Mount source for hot reload; keep node_modules inside the container
