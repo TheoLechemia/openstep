@@ -10,7 +10,7 @@ export class ConfigService {
   constructor(private http: HttpClient) {}
 
   async loadAppConfig() {
-    const source = this.http.get('./config/config.json');
+    const source = this.http.get('./config/config.json?v=2');
     this.appConfig = await lastValueFrom(source);
   }
 
