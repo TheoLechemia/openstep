@@ -47,9 +47,10 @@
       <button class="d-flex align-items-center justify-content-center" (click)="zoomOut()" aria-label="Dézoomer"><mat-icon>remove</mat-icon></button>
     </div>
   } @else {
-    <!-- ── Mobile: bottom sheet over the map ─────────────────────────────── -->
-    <section class="sheet d-flex flex-column" [class.sheet--expanded]="mobileList" aria-label="Voyages">
-      <div class="sheet-header d-flex flex-shrink-0 align-items-center justify-content-between">
+    <!-- ── Mobile: bottom sheet over the map, drag it up for the list ───── -->
+    <app-bottom-sheet [snapHeights]="['300px', 'calc(100% - 84px)']" [snap]="mobileList ? 1 : 0"
+                      (snapChange)="setMobileList($event === 1)" label="Voyages">
+      <div sheetHeader class="sheet-header d-flex align-items-center justify-content-between">
         <h2 class="sheet-title">
           @if (selected && !mobileList) {
             Voyage
@@ -57,9 +58,9 @@
             {{ travels.length }} voyage{{ travels.length > 1 ? 's' : '' }}
           }
         </h2>
-        <button class="pill-btn flex-shrink-0" (click)="toggleSheet()">
-          {{ mobileList ? 'Carte' : selected ? 'Fermer' : 'Liste' }}
-        </button>
+        @if (selected && !mobileList) {
+          <button class="pill-btn flex-shrink-0" (click)="closeSelection()">Fermer</button>
+        }
       </div>
 
       @if (mobileList) {
@@ -89,7 +90,7 @@
           }
         </div>
       }
-    </section>
+    </app-bottom-sheet>
   }
 </div>
 

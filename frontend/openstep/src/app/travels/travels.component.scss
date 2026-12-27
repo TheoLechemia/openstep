@@ -287,27 +287,11 @@ a {
   bottom: 32px;
 }
 
-// ── Mobile bottom sheet ───────────────────────────────────────────────────
-
-.sheet {
-  position: absolute;
-  z-index: 450;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 300px;
-  border-radius: 26px 26px 0 0;
-  background: var(--os-surface);
-  box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
-  transition: height 0.4s cubic-bezier(0.3, 0.7, 0.2, 1);
-
-  &--expanded {
-    height: calc(100% - #{$header-space});
-  }
-}
+// ── Mobile bottom sheet content (the sheet itself: app-bottom-sheet) ───────
 
 .sheet-header {
-  padding: 12px 12px 10px 20px;
+  min-height: 44px; // same height with or without the "Fermer" button
+  padding: 0 12px 4px 20px;
 }
 
 .sheet-title {
@@ -403,11 +387,5 @@ a {
   .selection-actions .pill-btn {
     height: 48px;
     line-height: 48px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet {
-    transition: none;
   }
 }

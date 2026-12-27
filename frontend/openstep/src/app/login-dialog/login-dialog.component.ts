@@ -25,12 +25,12 @@ import { AuthService } from '../auth.service';
   template: `
     <h2 mat-dialog-title>Connexion</h2>
     <mat-dialog-content>
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width p-2">
         <mat-label>Nom d'utilisateur</mat-label>
         <input matInput [(ngModel)]="username" (keyup.enter)="login()" autocomplete="username">
         <mat-icon matSuffix>person</mat-icon>
       </mat-form-field>
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width p-2">
         <mat-label>Mot de passe</mat-label>
         <input matInput type="password" [(ngModel)]="password" (keyup.enter)="login()" autocomplete="current-password">
         <mat-icon matSuffix>lock</mat-icon>

@@ -8,6 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import * as L from 'leaflet';
 
 import { MapComponent } from '../map/map.component';
+import { BottomSheetComponent } from '../bottom-sheet/bottom-sheet.component';
 import { ApiService } from '../api.service';
 import { MapService } from '../map.service';
 import { escapeHtml } from '../map-popup';
@@ -25,7 +26,7 @@ const LOCALE = 'fr-FR';
 @Component({
   selector: 'app-travels',
   standalone: true,
-  imports: [CommonModule, MapComponent, RouterLink, MatIconModule, MatSnackBarModule],
+  imports: [CommonModule, MapComponent, BottomSheetComponent, RouterLink, MatIconModule, MatSnackBarModule],
   templateUrl: './travels.component.html',
   styleUrl: './travels.component.scss',
   providers: [MapService],
@@ -126,15 +127,9 @@ export class TravelsComponent implements OnInit, AfterViewInit {
     this._fitView();
   }
 
-  /** Mobile sheet button: Liste / Carte / Fermer */
-  toggleSheet(): void {
-    if (this.mobileList) {
-      this.mobileList = false;
-    } else if (this.selected) {
-      this.closeSelection();
-    } else {
-      this.mobileList = true;
-    }
+  /** Mobile sheet dragged up (whole list) or down (carousel, or the selected travel) */
+  setMobileList(expanded: boolean): void {
+    this.mobileList = expanded;
   }
 
   zoomIn(): void {

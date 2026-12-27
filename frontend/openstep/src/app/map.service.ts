@@ -33,8 +33,10 @@ export class MapService {
     layer.setIcon(selectedIcon);
     
     if(layer) {
-      const center = this.map.project(layer.getLatLng(), zoomLevel).subtract(L.point(offset));
-      this.map.setView(this.map.unproject(center, zoomLevel), zoomLevel)
+      // Zoom actually used (the tiles may stop before), for the offset to be right
+      const zoom = Math.min(zoomLevel, this.map.getMaxZoom());
+      const center = this.map.project(layer.getLatLng(), zoom).subtract(L.point(offset));
+      this.map.setView(this.map.unproject(center, zoom), zoom)
     }
     
   }

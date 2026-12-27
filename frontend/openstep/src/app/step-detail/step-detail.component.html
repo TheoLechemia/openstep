@@ -8,8 +8,26 @@
 </div>
 
 <!-- Step panel: under the floating app header on desktop, bottom sheet on mobile -->
-<aside class="step-panel d-flex flex-column" aria-label="Step">
-    <!-- Back to the travel + previous / next step -->
+@if (isMobile) {
+    <app-bottom-sheet [snapHeights]="['140px', '60%', 'calc(100% - 84px)']" [(snap)]="sheetSnap" label="Step">
+        <div sheetHeader class="step-sheet-header">
+            <ng-container *ngTemplateOutlet="panelNav"></ng-container>
+        </div>
+        <div class="step-panel-scroll flex-grow-1">
+            <ng-container *ngTemplateOutlet="panelContent"></ng-container>
+        </div>
+    </app-bottom-sheet>
+} @else {
+    <aside class="step-panel d-flex flex-column" aria-label="Step">
+        <ng-container *ngTemplateOutlet="panelNav"></ng-container>
+        <div class="step-panel-scroll flex-grow-1">
+            <ng-container *ngTemplateOutlet="panelContent"></ng-container>
+        </div>
+    </aside>
+}
+
+<!-- Back to the travel + previous / next step -->
+<ng-template #panelNav>
     <nav class="step-panel-nav d-flex flex-shrink-0 align-items-center gap-2">
         <a class="back-link d-flex align-items-center gap-1" [routerLink]="['/travel', travelService.travel?.uuid]">
             <mat-icon class="flex-shrink-0">arrow_back</mat-icon>
@@ -26,95 +44,96 @@
             </button>
         </div>
     </nav>
+</ng-template>
 
-    <div class="step-panel-scroll flex-grow-1">
-        @if (step) {
-            <header class="step-header d-flex flex-column gap-2">
-                <h1 class="step-title">{{ step.properties.name }}</h1>
-                <div class="step-meta d-flex flex-wrap row-gap-1 column-gap-3">
-                    @if (step.properties.country || step.properties.state) {
-                        <span class="d-inline-flex align-items-center gap-1">
-                            <mat-icon>location_on</mat-icon>
-                            {{ step.properties.country }}@if (step.properties.country && step.properties.state) { - }{{ step.properties.state }}
-                        </span>
-                    }
+<!-- Step, medias and comments -->
+<ng-template #panelContent>
+    @if (step) {
+        <header class="step-header d-flex flex-column gap-2">
+            <h1 class="step-title">{{ step.properties.name }}</h1>
+            <div class="step-meta d-flex flex-wrap row-gap-1 column-gap-3">
+                @if (step.properties.country || step.properties.state) {
                     <span class="d-inline-flex align-items-center gap-1">
-                        <mat-icon>calendar_month</mat-icon>
-                        @if (step.properties.day_of_travel != null) { Day {{ step.properties.day_of_travel }} · }
-                        {{ step.properties.date | date: 'dd MMM yyyy' }}
+                        <mat-icon>location_on</mat-icon>
+                        {{ step.properties.country }}@if (step.properties.country && step.properties.state) { - }{{ step.properties.state }}
                     </span>
-                </div>
-                @if (isOwner) {
-                    <div>
-                        <button class="pill-btn d-inline-flex align-items-center gap-1" (click)="openEditStep()">
-                            <mat-icon>edit</mat-icon> Edit
-                        </button>
-                    </div>
                 }
-            </header>
-
-            @if (step.properties.description) {
-                <p class="step-desc" [innerHTML]="step.properties.description"></p>
-            }
-
-            @if (step.properties.medias.length) {
-                <div class="media-grid count-{{ mediaExpanded ? 'all' : (step.properties.medias.length > 4 ? 4 : step.properties.medias.length) }}">
-                    @for (media of visibleMedias; track media.id; let i = $index) {
-                        <div #tile class="media-tile" (click)="onTileClick(media, i, tile)">
-                            @if (media.media_type === 'video') {
-                                <video [src]="media.src" preload="metadata" muted playsinline></video>
-                                <span class="play-overlay d-flex align-items-center justify-content-center"><mat-icon>play_arrow</mat-icon></span>
-                            } @else {
-                                <img [src]="media.thumb || media.src" [alt]="media.caption || ''" [attr.data-media-id]="media.id" loading="lazy">
-                            }
-                            @if (i === 3 && hiddenMediaCount > 0) {
-                                <span class="more-overlay d-flex align-items-center justify-content-center">+{{ hiddenMediaCount }}</span>
-                            }
-                        </div>
-                    }
+                <span class="d-inline-flex align-items-center gap-1">
+                    <mat-icon>calendar_month</mat-icon>
+                    @if (step.properties.day_of_travel != null) { Day {{ step.properties.day_of_travel }} · }
+                    {{ step.properties.date | date: 'dd MMM yyyy' }}
+                </span>
+            </div>
+            @if (isOwner) {
+                <div>
+                    <button class="pill-btn d-inline-flex align-items-center gap-1" (click)="openEditStep()">
+                        <mat-icon>edit</mat-icon> Edit
+                    </button>
                 </div>
             }
+        </header>
 
-            <!-- Comments -->
-            <section class="comments d-flex flex-column gap-2" aria-label="Comments">
-                <h2 class="comments-title d-flex align-items-center gap-1">
-                    <mat-icon>chat_bubble_outline</mat-icon>
-                    Comments ({{ step.properties.comments.length }})
-                </h2>
+        @if (step.properties.description) {
+            <p class="step-desc" [innerHTML]="step.properties.description"></p>
+        }
 
-                @for (comment of step.properties.comments; track comment) {
-                    <div class="comment">
-                        <p class="comment-message">{{ comment.message }}</p>
-                        <span class="comment-meta">
-                            @if (comment._from) { {{ comment._from }} · }
-                            {{ comment.date | date: 'short' }}
-                        </span>
+        @if (step.properties.medias.length) {
+            <div class="media-grid count-{{ mediaExpanded ? 'all' : (step.properties.medias.length > 4 ? 4 : step.properties.medias.length) }}">
+                @for (media of visibleMedias; track media.id; let i = $index) {
+                    <div #tile class="media-tile" (click)="onTileClick(media, i, tile)">
+                        @if (media.media_type === 'video') {
+                            <video [src]="media.src" preload="metadata" muted playsinline></video>
+                            <span class="play-overlay d-flex align-items-center justify-content-center"><mat-icon>play_arrow</mat-icon></span>
+                        } @else {
+                            <img [src]="media.thumb || media.src" [alt]="media.caption || ''" [attr.data-media-id]="media.id" loading="lazy">
+                        }
+                        @if (i === 3 && hiddenMediaCount > 0) {
+                            <span class="more-overlay d-flex align-items-center justify-content-center">+{{ hiddenMediaCount }}</span>
+                        }
                     </div>
                 }
-
-                <div class="comment-form d-flex flex-column gap-2">
-                    <mat-form-field class="w-100 comment-field" appearance="outline" subscriptSizing="dynamic">
-                        <textarea [(ngModel)]="commentMessage" matInput rows="2"
-                                  placeholder="Leave a comment" aria-label="Your comment"></textarea>
-                    </mat-form-field>
-
-                    <div class="d-flex justify-content-end align-items-center gap-2">
-                        <mat-form-field class="from-field-small" appearance="outline" subscriptSizing="dynamic">
-                            <mat-icon matPrefix>person_outline</mat-icon>
-                            <input type="text" [(ngModel)]="commentFrom" matInput
-                                   placeholder="Your name (optional)" aria-label="Your name (optional)" />
-                        </mat-form-field>
-                        <button class="round-btn round-btn--primary d-flex flex-shrink-0 align-items-center justify-content-center"
-                                (click)="addComment()" [disabled]="!commentMessage" aria-label="Send comment">
-                            <mat-icon>send</mat-icon>
-                        </button>
-                    </div>
-                </div>
-            </section>
-        } @else {
-            <div class="d-flex justify-content-center p-5">
-                <mat-spinner diameter="40"></mat-spinner>
             </div>
         }
-    </div>
-</aside>
+
+        <!-- Comments -->
+        <section class="comments d-flex flex-column gap-2" aria-label="Comments">
+            <h2 class="comments-title d-flex align-items-center gap-1">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                Comments ({{ step.properties.comments.length }})
+            </h2>
+
+            @for (comment of step.properties.comments; track comment) {
+                <div class="comment">
+                    <p class="comment-message">{{ comment.message }}</p>
+                    <span class="comment-meta">
+                        @if (comment._from) { {{ comment._from }} · }
+                        {{ comment.date | date: 'short' }}
+                    </span>
+                </div>
+            }
+
+            <div class="comment-form d-flex flex-column gap-2">
+                <mat-form-field class="w-100 comment-field" appearance="outline" subscriptSizing="dynamic">
+                    <textarea [(ngModel)]="commentMessage" matInput rows="2"
+                              placeholder="Leave a comment" aria-label="Your comment"></textarea>
+                </mat-form-field>
+
+                <div class="d-flex justify-content-end align-items-center gap-2">
+                    <mat-form-field class="from-field-small" appearance="outline" subscriptSizing="dynamic">
+                        <mat-icon matPrefix>person_outline</mat-icon>
+                        <input type="text" [(ngModel)]="commentFrom" matInput
+                               placeholder="Your name (optional)" aria-label="Your name (optional)" />
+                    </mat-form-field>
+                    <button class="round-btn round-btn--primary d-flex flex-shrink-0 align-items-center justify-content-center"
+                            (click)="addComment()" [disabled]="!commentMessage" aria-label="Send comment">
+                        <mat-icon>send</mat-icon>
+                    </button>
+                </div>
+            </div>
+        </section>
+    } @else {
+        <div class="d-flex justify-content-center p-5">
+            <mat-spinner diameter="40"></mat-spinner>
+        </div>
+    }
+</ng-template>

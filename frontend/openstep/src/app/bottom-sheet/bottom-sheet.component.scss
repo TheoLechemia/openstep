@@ -1,0 +1,64 @@
+// Colors: theme variables only (--os-*, see styles.scss)
+
+:host {
+  position: absolute;
+  z-index: 450; // over the Leaflet panes, under the floating app header
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--os-surface);
+  box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
+  transition: height 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+// The sheet follows the finger while dragging
+:host(.is-dragging) {
+  transition: none;
+  user-select: none;
+}
+
+.sheet-drag-zone {
+  // The page must not scroll or zoom while dragging the sheet
+  touch-action: none;
+  cursor: grab;
+
+  :host(.is-dragging) & {
+    cursor: grabbing;
+  }
+}
+
+// Whole width tap target, with the small grey bar in the middle
+.sheet-handle {
+  height: 18px;
+  padding: 7px 0 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
+
+  &:focus-visible {
+    outline: none;
+
+    .sheet-handle-bar {
+      outline: 3px solid var(--os-accent);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.sheet-handle-bar {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--os-outline-variant);
+}
+
+.sheet-body {
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}

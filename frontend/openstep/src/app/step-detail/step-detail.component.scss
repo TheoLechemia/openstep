@@ -35,7 +35,7 @@ a {
     }
 }
 
-// ── Step panel ─────────────────────────────────────────────────────────────
+// ── Step panel (desktop; on mobile: app-bottom-sheet) ─────────────────────
 
 .step-panel {
     position: absolute;
@@ -48,22 +48,15 @@ a {
     background: var(--os-surface);
     box-shadow: var(--os-shadow);
     overflow: hidden;
-
-    // Mobile: bottom sheet, like the home one, the map stays visible above
-    @media (max-width: 767.98px) {
-        left: 0;
-        right: 0;
-        top: auto;
-        bottom: 0;
-        width: auto;
-        height: 60%;
-        border-radius: 26px 26px 0 0;
-        box-shadow: 0 -8px 30px color-mix(in srgb, var(--os-primary) 22%, transparent);
-    }
 }
 
 .step-panel-nav {
     padding: 12px 12px 8px $edge;
+
+    // Mobile: under the drag handle of the bottom sheet
+    .step-sheet-header & {
+        padding-top: 2px;
+    }
 }
 
 .step-panel-scroll {

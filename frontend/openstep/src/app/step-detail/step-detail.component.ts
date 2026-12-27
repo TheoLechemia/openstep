@@ -11,6 +11,9 @@ import {
 } from '@angular/material/dialog';
 import { ApiService } from '../api.service';
 import { MapComponent } from '../map/map.component';
+import { BottomSheetComponent } from '../bottom-sheet/bottom-sheet.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MapService } from '../map.service';
 import { ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -30,7 +33,7 @@ import { StepDialogService } from '../step-dialog.service';
 @Component({
   selector: 'app-step-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, FormsModule, MatInputModule, MatFormFieldModule, MapComponent, MatIcon, CommonModule, MatProgressSpinnerModule],
+  imports: [RouterLink, DatePipe, FormsModule, MatInputModule, MatFormFieldModule, MapComponent, BottomSheetComponent, MatIcon, CommonModule, MatProgressSpinnerModule],
   templateUrl: './step-detail.component.html',
   styleUrl: './step-detail.component.scss',
   providers: [MapService],
@@ -38,7 +41,11 @@ import { StepDialogService } from '../step-dialog.service';
 
 })
 export class StepDetailComponent implements AfterViewInit  {
-  constructor(private _api: ApiService, private _router: Router,   private _route: ActivatedRoute, private _mapService: MapService,  public travelService: TravelService, private _cd: ChangeDetectorRef) {}
+  constructor(private _api: ApiService, private _router: Router,   private _route: ActivatedRoute, private _mapService: MapService,  public travelService: TravelService, private _cd: ChangeDetectorRef) {
+    inject(BreakpointObserver).observe('(max-width: 767.98px)')
+      .pipe(takeUntilDestroyed())
+      .subscribe(state => this.isMobile = state.matches);
+  }
   public steps: Array<any> = [];
   public step: any;
   public idStep_: number;
@@ -47,6 +54,9 @@ export class StepDetailComponent implements AfterViewInit  {
   readonly dialog = inject(MatDialog);
   private _auth = inject(AuthService);
   private _stepDialog = inject(StepDialogService);
+  /** Mobile: the step panel is a bottom sheet: 0 low (header only), 1 at 60% of the screen, 2 expanded */
+  public isMobile = false;
+  public sheetSnap = 1;
   public commentMessage: string;
   public commentFrom: string;
   public stepIndexInTravel: number;
@@ -100,7 +110,7 @@ export class StepDetailComponent implements AfterViewInit  {
     if (!map || !this._mapService.layers[this.idStep_]) return;
     const size = map.getSize();
     const offset: L.PointTuple = matchMedia('(max-width: 767.98px)').matches
-      // Mobile: bottom sheet on 60% of the height, app header on top (80px)
+      // Mobile: reduced bottom sheet on 60% of the height, app header on top (80px)
       ? [0, (80 + size.y * 0.4) / 2 - size.y / 2]
       // Desktop: panel on the left (16px margin + 400px)
       : [(16 + 400) / 2, 0];

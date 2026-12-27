@@ -1,0 +1,14 @@
+<!-- Drag zone: handle + header -->
+<div class="sheet-drag-zone flex-shrink-0"
+     (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+     (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)">
+  <button type="button" class="sheet-handle d-flex justify-content-center w-100" (click)="step()"
+          [attr.aria-expanded]="isTop" [attr.aria-label]="isTop ? 'Réduire' : 'Agrandir'">
+    <span class="sheet-handle-bar"></span>
+  </button>
+  <ng-content select="[sheetHeader]"></ng-content>
+</div>
+
+<div class="sheet-body d-flex flex-column flex-grow-1">
+  <ng-content></ng-content>
+</div>
