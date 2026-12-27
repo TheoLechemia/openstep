@@ -54,6 +54,8 @@ export class TravelsComponent implements OnInit, AfterViewInit {
 
 
   private _map?: L.Map;
+  /** Steps of the travels already opened, by uuid (the list has only the first one) */
+  private _steps = new Map<string, any[]>();
   private _pins = L.layerGroup();
   private _route = L.layerGroup();
 
@@ -66,12 +68,17 @@ export class TravelsComponent implements OnInit, AfterViewInit {
         this._fitView();
       });
 
-    this._api.getTravels().subscribe((travels: any[]) => {
-      this.travels = [...travels].sort((a, b) => b.start_date.localeCompare(a.start_date));
-      this.featured = this._findFeatured(this.travels);
-      this.groups = this._groupByYear(this.travels.filter(t => t !== this.featured));
-      this.allGroups = this._groupByYear(this.travels);
-      this._initMap();
+    this._api.getTravels().subscribe({
+      next: (travels: any[]) => {
+        this.travels = [...travels].sort((a, b) => b.start_date.localeCompare(a.start_date));
+        this.featured = this._findFeatured(this.travels);
+        this.groups = this._groupByYear(this.travels.filter(t => t !== this.featured));
+        this.allGroups = this._groupByYear(this.travels);
+        this._initMap();
+      },
+      error: (err) => {
+        this._snackbar.open(`Erreur ${err.status} | page : ${location.origin} | API : ${err.url}`, 'OK');
+      },
     });
   }
 
@@ -83,7 +90,7 @@ export class TravelsComponent implements OnInit, AfterViewInit {
   // ── Display helpers ───────────────────────────────────────────────────────
 
   stepsCount(travel: any): number {
-    return travel.steps?.features?.length ?? 0;
+    return travel.steps_count ?? 0;
   }
 
   stepsLabel(travel: any): string {
@@ -117,7 +124,21 @@ export class TravelsComponent implements OnInit, AfterViewInit {
     this.mobileList = false;
     this._renderPins();
     this._renderRoute();
-    this._fitView();
+    if (this._steps.has(travel.uuid) || travel.steps_count < 2) {
+      this._fitView();
+      return;
+    }
+    this._api.getTravel(travel.uuid).subscribe({
+      next: detail => {
+        this._steps.set(travel.uuid, detail.steps?.features ?? []);
+        // Another travel may have been selected meanwhile
+        if (this.selected !== travel) return;
+        this._renderRoute();
+        this._fitView();
+      },
+      // No route: center on the first step
+      error: () => this.selected === travel && this._fitView(),
+    });
   }
 
   closeSelection(): void {
@@ -185,12 +206,18 @@ export class TravelsComponent implements OnInit, AfterViewInit {
 
   /** First step of the travel */
   private _position(travel: any): L.LatLng | null {
-    const coords = travel.steps?.features?.[0]?.geometry?.coordinates;
+    const coords = travel.first_step;
     return coords ? L.latLng(coords[1], coords[0]) : null;
   }
 
+  /** Every step once the travel is loaded, else the first one */
   private _routePoints(travel: any): L.LatLng[] {
-    return (travel.steps?.features ?? [])
+    const steps = this._steps.get(travel.uuid);
+    if (!steps) {
+      const position = this._position(travel);
+      return position ? [position] : [];
+    }
+    return steps
       .map((f: any) => f.geometry?.coordinates)
       .filter(Boolean)
       .map((c: number[]) => L.latLng(c[1], c[0]));

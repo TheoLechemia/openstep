@@ -7,7 +7,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated, SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_gis import serializers as gis_serializers
-from django.db.models import Prefetch, Q
+from django.contrib.gis.db.models import PointField
+from django.db.models.functions import Coalesce
+from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
 
 from step.models import Step, Travel, Media, Comments
 from notification.tasks import schedule_new_step_notification
@@ -104,6 +106,25 @@ class TravelSerializer(serializers.ModelSerializer):
         if obj.main_photo and hasattr(obj.main_photo, 'url'):
             return request.build_absolute_uri(obj.main_photo.url) if request else obj.main_photo.url
         return None
+
+
+class TravelListSerializer(TravelSerializer):
+    """Travel list: no steps, only their count and where the first one is."""
+    steps = None
+    steps_count = serializers.IntegerField(read_only=True)
+    first_step = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Travel
+        fields = (
+            'id', 'uuid', 'name', 'description', 'start_date', 'end_date',
+            'main_photo', 'is_public', 'owners', 'steps_count', 'first_step',
+        )
+
+    def get_first_step(self, obj):
+        """[lon, lat], like GeoJSON coordinates"""
+        location = obj.first_step_location
+        return [location.x, location.y] if location else None
 
 
 class TravelWriteSerializer(serializers.ModelSerializer):
@@ -248,6 +269,8 @@ class TravelViewSet(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if self.action in ('create', 'update', 'partial_update'):
             return TravelWriteSerializer
+        if self.action == 'list':
+            return TravelListSerializer
         return TravelSerializer
     
 
@@ -263,9 +286,21 @@ class TravelViewSet(viewsets.ModelViewSet):
         # For list view: only show public travels. Also prefetch steps
         # according to authentication (anonymous -> only published steps).
         if self.action == 'list':
+            user = self.request.user
+            authenticated = user and user.is_authenticated
+            # Published steps only
+            steps = Step.objects.filter(travel=OuterRef('pk'), published=True)
+            queryset = queryset.annotate(
+                steps_count=Coalesce(Subquery(
+                    steps.order_by().values('travel').annotate(n=Count('id')).values('n')
+                ), 0),
+                first_step_location=Subquery(
+                    steps.order_by('date').values('location')[:1], output_field=PointField()
+                ),
+            )
             # Authenticated users: show public travels + those they own (even if private)
-            if self.request.user and self.request.user.is_authenticated:
-                return queryset.filter(Q(is_public=True) | Q(owners__id=self.request.user.id)).distinct()
+            if authenticated:
+                return queryset.filter(Q(is_public=True) | Q(owners__id=user.id)).distinct()
             # Anonymous users: only public travels
             return queryset.filter(is_public=True)
 
