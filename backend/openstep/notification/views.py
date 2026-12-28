@@ -1,12 +1,13 @@
 from django.conf import settings
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import serializers, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from notification.models import Device, TravelSubscription
-from step.models import Travel
+from notification.models import Device, NotificationReadState, TravelSubscription
+from step.models import Comments, Step, Travel
 
 
 class PushKeysSerializer(serializers.Serializer):
@@ -44,6 +45,49 @@ class PushPublicKeyView(APIView):
 
     def get(self, request):
         return Response({"public_key": settings.WEBPUSH_VAPID_PUBLIC_KEY})
+
+NOTIFICATIONS_LIMIT = 25
+
+
+class ListAppNotificationView(APIView):
+    """In-app notifications (the NOTIFICATIONS_LIMIT last ones): new steps of the followed travels
+    + new comments on the user's own travels. `unread`: after the last "mark all as read"."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        state = NotificationReadState.objects.filter(user=request.user).first()
+        last_read = state.last_notif_read if state else None
+
+        steps = Step.objects.filter(
+            published=True, travel__subscriptions__user=request.user
+        ).select_related("travel").prefetch_related("travel__owners")
+        comments = Comments.objects.filter(
+            step__travel__owners=request.user
+        ).select_related("step__travel")
+
+        notifications = [
+            step.get_notification() for step in steps.order_by("-created_at")[:NOTIFICATIONS_LIMIT]
+        ] + [
+            comment.get_notification() for comment in comments.order_by("-date")[:NOTIFICATIONS_LIMIT]
+        ]
+        notifications.sort(key=lambda notif: notif["date"], reverse=True)
+        notifications = notifications[:NOTIFICATIONS_LIMIT]
+        for notif in notifications:
+            notif["unread"] = last_read is None or notif["date"] > last_read
+        return Response(notifications)
+
+
+class MarkAppNotificationsReadView(APIView):
+    """ "Mark all as read": the notifications before this date are no longer unread."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        NotificationReadState.objects.update_or_create(
+            user=request.user, defaults={"last_notif_read": timezone.now()}
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DeviceView(APIView):

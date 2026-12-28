@@ -11,6 +11,39 @@
     </button>
 
     @if (auth.user$ | async; as user) {
+      <button class="banner-icon-btn" [matBadge]="unreadNotificationsCount" [matBadgeHidden]="!unreadNotificationsCount"
+        [matMenuTriggerFor]="notifMenu" (menuOpened)="loadNotifications()" aria-label="Notifications">
+        <mat-icon>
+          notifications
+        </mat-icon>
+      </button>
+
+      <mat-menu #notifMenu="matMenu" class="notif-menu" xPosition="after">
+        <!-- stopPropagation: a click in the header must not close the menu -->
+        <div class="notif-header d-flex justify-content-between align-items-baseline" (click)="$event.stopPropagation()">
+          <span class="notif-title">Notifications</span>
+          @if (notifications.length) {
+            <button class="notif-mark-read" (click)="markAllNotificationsRead()">Tout marquer lu</button>
+          }
+        </div>
+        @for (notif of notifications; track $index) {
+          <a mat-menu-item class="notif-item notif-item--{{ notif.type }}" [routerLink]="notif.link">
+            <div class="d-flex flex-column">
+              <span class="notif-meta d-flex align-items-center gap-2">
+                @if (notif.unread) {
+                  <span class="notif-dot flex-shrink-0" aria-label="Non lue"></span>
+                }
+                {{ notif.type === 'comment' ? 'Commentaire' : 'Nouvelle étape' }} · {{ notif.date | date: 'd MMM, HH:mm' }}
+              </span>
+              <div class="notif-text" [innerHTML]="notif.body"></div>
+            </div>
+          </a>
+        } @empty {
+          <div class="notif-empty">Aucune notification</div>
+        }
+      </mat-menu>
+
+
       <!-- Logged-in: avatar + dropdown -->
       <button class="avatar-btn" [matMenuTriggerFor]="userMenu" aria-label="Menu utilisateur">
         {{ user.username[0] | uppercase }}

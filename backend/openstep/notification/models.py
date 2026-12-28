@@ -28,20 +28,26 @@ class Device(models.Model):
         return self.endpoint[:80]
 
     def as_webpush_info(self) -> dict:
-        return {"endpoint": self.endpoint, "keys": {"p256dh": self.p256dh, "auth": self.auth}}
+        return {
+            "endpoint": self.endpoint,
+            "keys": {"p256dh": self.p256dh, "auth": self.auth},
+        }
 
     @classmethod
     def for_travel(cls, travel):
         """Devices to notify for a travel: anonymous followers + all devices of followers with an account."""
         return cls.objects.filter(
-            Q(travel_subscriptions__travel=travel) | Q(user__travel_subscriptions__travel=travel)
+            Q(travel_subscriptions__travel=travel)
+            | Q(user__travel_subscriptions__travel=travel)
         ).distinct()
 
 
 class TravelSubscription(models.Model):
     """Someone following a travel: either a user (all their devices) or an anonymous device."""
 
-    travel = models.ForeignKey(Travel, on_delete=models.CASCADE, related_name="subscriptions")
+    travel = models.ForeignKey(
+        Travel, on_delete=models.CASCADE, related_name="subscriptions"
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -64,7 +70,9 @@ class TravelSubscription(models.Model):
                 condition=Q(user__isnull=False) ^ Q(device__isnull=False),
                 name="travel_subscription_user_xor_device",
             ),
-            models.UniqueConstraint(fields=["travel", "user"], name="unique_travel_subscription_user"),
+            models.UniqueConstraint(
+                fields=["travel", "user"], name="unique_travel_subscription_user"
+            ),
             models.UniqueConstraint(
                 fields=["travel", "device"], name="unique_travel_subscription_device"
             ),
@@ -73,3 +81,14 @@ class TravelSubscription(models.Model):
     def __str__(self) -> str:
         who = self.user or f"device #{self.device_id}"
         return f"{who} → {self.travel}"
+
+
+class NotificationReadState(models.Model):
+    """Use for app notification, not for device push notification"""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notification_state",
+    )
+    last_notif_read = models.DateTimeField(null=True, blank=True)

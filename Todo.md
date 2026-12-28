@@ -1,4 +1,5 @@
-- supprimer step/travel
-- ajuster la taille des images sur la fiche step
-- lister les voyage dont on est propriétaire meme s'ils sont privé sur la page /travels
-- fix lien retour vers le voyage sur step details
+- supprimer un step/travel
+- ajouter des "notif applicatives"
+- ne pas bloquer le follow a l'autorisation desn notif lorsqu'on est connecté
+- sur le détail d'un travel, quand on clique sur le chevron, masquer la miniature
+- bug quand on passe d'un voyage a l'autre, les step ne sont pas vidées

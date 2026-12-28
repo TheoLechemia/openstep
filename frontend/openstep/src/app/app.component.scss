@@ -50,7 +50,7 @@ $banner-gap: 12px;
 }
 
 %round-btn {
-  height: 44px;
+  height: 28px;
   border: 0;
   border-radius: 22px;
   cursor: pointer;
@@ -69,7 +69,7 @@ $banner-gap: 12px;
 
 .banner-icon-btn {
   @extend %round-btn;
-  width: 44px;
+  width: 28px;
   padding: 0;
   background: transparent;
 }
@@ -83,7 +83,7 @@ $banner-gap: 12px;
 
 .avatar-btn {
   @extend %round-btn;
-  width: 44px;
+  width: 28px;
   padding: 0;
   background: var(--os-primary);
   color: var(--os-on-primary);
@@ -93,7 +93,7 @@ $banner-gap: 12px;
 // Phone: icon only login button
 @media (max-width: 479.98px) {
   .login-btn {
-    width: 44px;
+    width: 28px;
     padding: 0;
   }
 
@@ -114,4 +114,89 @@ $banner-gap: 12px;
   font-weight: 600;
   opacity: 1 !important;
   color: inherit;
+}
+
+// Notifications menu (the panel width is in styles.scss: the panel is outside this component)
+.notif-header {
+  padding: 6px 16px 10px;
+}
+
+.notif-title {
+  color: var(--os-primary);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.notif-mark-read {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--os-on-surface-variant);
+  cursor: pointer;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--os-primary);
+  }
+}
+
+.notif-item {
+  height: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+// Unread notification
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--os-primary);
+}
+
+.notif-meta {
+  margin-bottom: 2px;
+  color: var(--os-on-surface-variant);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.notif-text {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: normal;
+
+  // innerHTML content is not scoped to the component: ::ng-deep to reach it
+  ::ng-deep {
+    // Comment: excerpt in italics, like a quote
+    q {
+      display: block;
+      margin-top: 4px;
+      padding-left: 8px;
+      border-left: 2px solid var(--os-outline-variant);
+      color: var(--os-on-surface-variant);
+      font-style: italic;
+      quotes: none;
+    }
+
+    // New step: step name in the title font, travel name under it
+    strong {
+      display: block;
+      color: var(--os-primary);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+    }
+  }
+}
+
+.notif-empty {
+  padding: 16px;
+  color: var(--os-on-surface-variant);
+  font-size: 0.875rem;
+  text-align: center;
 }

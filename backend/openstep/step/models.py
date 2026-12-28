@@ -8,12 +8,10 @@ from django.core.files.images import get_image_dimensions
 from django.core.validators import FileExtensionValidator
 from django.conf import settings
 from django.db.models import DateTimeField, Q
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.timezone import now
 from pathlib import Path
-
-
-
 
 
 def validate_video_size(value):
@@ -23,9 +21,11 @@ def validate_video_size(value):
             % {"limit": settings.MAX_VIDEO_SIZE // (1024 * 1024)}
         )
 
+
 from geopy.geocoders import Nominatim
 
 # Create your models here.
+
 
 class TravelManager(models.Manager):
     def get_authorized(self, request):
@@ -34,12 +34,13 @@ class TravelManager(models.Manager):
         return self.all().prefetch_related("owners").filter(owners__id=request.user.id)
 
 
-
 class Travel(models.Model):
-    uuid = models.UUIDField(default=uuid.uuid4, editable=False, unique=True, db_index=True)
+    uuid = models.UUIDField(
+        default=uuid.uuid4, editable=False, unique=True, db_index=True
+    )
     is_public = models.BooleanField(default=True, verbose_name=_("Public"))
     name = models.CharField(max_length=200)
-    description =  models.CharField()
+    description = models.CharField()
     start_date = models.DateField()
     end_date = models.DateField(blank=True, null=True)
     # Downscaled in the browser before upload (see frontend image-resize.ts)
@@ -53,16 +54,23 @@ class Travel(models.Model):
         return self.name
 
 
-#HACK to have
+# HACK to have
 class DateTimeWithoutTZField(DateTimeField):
     def db_type(self, connection):
-        return 'timestamp'
+        return "timestamp"
+
 
 class Step(models.Model):
     name = models.CharField(null=True)
     date = DateTimeWithoutTZField()
-    positional_step = models.BooleanField(null=False, default=False, verbose_name=_("Positional step"))
-    published = models.BooleanField(null=False, default=True, verbose_name=_("Publier ?"))
+    positional_step = models.BooleanField(
+        null=False, default=False, verbose_name=_("Positional step")
+    )
+    published = models.BooleanField(
+        null=False, default=True, verbose_name=_("Publier ?")
+    )
+    # Creation date (unlike `date`, which the user sets), for the in-app notifications
+    created_at = models.DateTimeField(auto_now_add=True)
     location = models.PointField(srid=4326, verbose_name=_("Location"))
     country = models.CharField(null=True, blank=True)
     state = models.CharField(null=True, blank=True)
@@ -74,7 +82,7 @@ class Step(models.Model):
     )
 
     @property
-    def day_of_travel(self)->int:
+    def day_of_travel(self) -> int:
         """Return the day nunmber of travel of this step"""
         delta = self.date - datetime.combine(self.travel.start_date, time())
         return delta.days
@@ -89,12 +97,33 @@ class Step(models.Model):
 
         super().save(*args, **kwargs)
 
-
     class Meta:
         ordering = ["date"]
 
     def __str__(self) -> str:
-        return self.name or ''
+        return self.name or ""
+
+    @property
+    def frontend_link(self) -> str:
+        """Path of the step page in the frontend"""
+        return f"/travel/{self.travel.uuid}/step/{self.id}"
+
+    def _notification_body(self) -> str:
+        """« Nouvelle étape sur Road trip (Alice, Bob) »: the travel owners in brackets"""
+        owners = sorted(self.travel.owners.all(), key=lambda user: user.id)
+        names = ", ".join(user.first_name.strip() or user.username for user in owners)
+        return format_html(
+            "Nouvelle étape sur <b>{}</b>{}", self.travel.name, f" ({names})" if names else ""
+        )
+
+    def get_notification(self) -> dict:
+        """In-app notification for a new step"""
+        return {
+            "type": "step",
+            "body": self._notification_body(),
+            "date": self.created_at,
+            "link": self.frontend_link,
+        }
 
     @property
     def first_image(self):
@@ -164,17 +193,20 @@ class Media(models.Model):
         has_video = bool(self.video_file)
         if has_image == has_video:
             raise ValidationError(
-                _("Un média doit représenter soit une image soit une vidéo, pas les deux ni aucun.")
+                _(
+                    "Un média doit représenter soit une image soit une vidéo, pas les deux ni aucun."
+                )
             )
-        
+
     def delete_file(self):
-        image_or_video = getattr(self, "image_file") if self.media_type == "image" else getattr(self, "video_file")
+        image_or_video = (
+            getattr(self, "image_file")
+            if self.media_type == "image"
+            else getattr(self, "video_file")
+        )
         file = Path(image_or_video.path)
         if file.exists():
             file.unlink()
-
-
-
 
     class Meta:
         ordering = ["id"]
@@ -198,5 +230,19 @@ class Comments(models.Model):
         on_delete=models.CASCADE,
         related_name="comments",
     )
+
+    def get_notification(self) -> dict:
+        """In-app notification for a new comment"""
+        return {
+            "type": "comment",
+            "body": format_html(
+                "<i>{}</i> a laissé un commentaire sur <b>{}</b>",
+                self._from or "Anonyme",
+                self.step.name or "",
+            ),
+            "date": self.date,
+            "link": self.step.frontend_link,
+        }
+
     def __str__(self) -> str:
         return self.message

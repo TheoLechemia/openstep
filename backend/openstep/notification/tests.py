@@ -1,7 +1,7 @@
 import os
 import shutil
 import tempfile
-from datetime import date
+from datetime import date, datetime
 from unittest import mock
 
 from django.conf import settings
@@ -12,9 +12,9 @@ from django.test import TestCase, override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from notification.models import Device, TravelSubscription
+from notification.models import Device, NotificationReadState, TravelSubscription
 from notification.tasks import notify_new_step
-from step.models import Step, Travel
+from step.models import Comments, Step, Travel
 
 TEST_MEDIA_ROOT = tempfile.mkdtemp(prefix="test_media_")
 
@@ -209,3 +209,114 @@ class NotifyNewStepTaskTest(NotificationTestBase):
         self.owner.first_name = ""
         body = build_new_step_payload(self.step, self.owner)["notification"]["body"]
         self.assertEqual(body, "owner posted a new step: Paris")
+
+
+class AppNotificationAPITest(NotificationTestBase):
+    """In-app notifications: new steps of followed travels + comments on own travels."""
+
+    notif_url = "/api/notifications/"
+
+    def setUp(self):
+        super().setUp()
+        TravelSubscription.objects.create(travel=self.travel, user=self.follower)
+
+    def create_step(self, travel=None, name="Lisbonne", published=True):
+        return Step.objects.create(
+            name=name,
+            date=datetime(2024, 1, 2),
+            location=Point(0, 0),
+            travel=travel or self.travel,
+            published=published,
+        )
+
+    def other_travel(self):
+        return Travel.objects.create(
+            name="Other",
+            description="d",
+            start_date=date(2024, 1, 1),
+            main_photo=SimpleUploadedFile("other.gif", GIF_BYTES, content_type="image/gif"),
+        )
+
+    def test_requires_auth(self):
+        self.assertEqual(self.client.get(self.notif_url).status_code, 401)
+        self.assertEqual(self.client.post(f"{self.notif_url}read/").status_code, 401)
+
+    def test_new_step_of_followed_travel(self):
+        step = self.create_step()
+        self.login(self.follower)
+        resp = self.client.get(self.notif_url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(
+            resp.json(),
+            [
+                {
+                    "type": "step",
+                    "body": "Nouvelle étape sur <b>Trip</b> (owner)",
+                    "date": step.created_at.isoformat(),
+                    "link": f"/travel/{self.travel.uuid}/step/{step.id}",
+                    "unread": True,
+                }
+            ],
+        )
+
+    def test_step_body_names_all_the_owners(self):
+        self.travel.owners.add(
+            User.objects.create_user(username="bob", first_name="Bob"),
+            User.objects.create_user(username="carl"),
+        )
+        self.create_step(name="")
+        self.login(self.follower)
+        self.assertEqual(
+            self.client.get(self.notif_url).json()[0]["body"],
+            "Nouvelle étape sur <b>Trip</b> (owner, Bob, carl)",
+        )
+
+    def test_unpublished_or_not_followed_steps_are_ignored(self):
+        self.create_step(published=False)
+        self.create_step(travel=self.other_travel())
+        self.login(self.follower)
+        self.assertEqual(self.client.get(self.notif_url).json(), [])
+
+    def test_comment_on_own_travel(self):
+        step = self.create_step()
+        Comments.objects.create(step=step, _from="Marie", message="Belle vue")
+        Comments.objects.create(step=self.create_step(travel=self.other_travel()), message="Pas à moi")
+        self.login(self.owner)
+        notifications = self.client.get(self.notif_url).json()
+        self.assertEqual(len(notifications), 1)
+        self.assertEqual(notifications[0]["type"], "comment")
+        self.assertEqual(notifications[0]["body"], "<i>Marie</i> a laissé un commentaire sur <b>Lisbonne</b>")
+        self.assertEqual(notifications[0]["link"], f"/travel/{self.travel.uuid}/step/{step.id}")
+
+    def test_comment_html_is_escaped(self):
+        Comments.objects.create(step=self.create_step(), _from="<script>alert(1)</script>", message="m")
+        self.login(self.owner)
+        body = self.client.get(self.notif_url).json()[0]["body"]
+        self.assertNotIn("<script>", body)
+        self.assertIn("&lt;script&gt;", body)
+
+    def test_most_recent_first(self):
+        first = self.create_step(name="First")
+        self.create_step(name="Second")
+        self.login(self.follower)
+        links = [notif["link"] for notif in self.client.get(self.notif_url).json()]
+        self.assertEqual(links[-1], f"/travel/{self.travel.uuid}/step/{first.id}")
+
+    def test_mark_all_as_read(self):
+        old_step = self.create_step()
+        self.login(self.follower)
+        self.assertEqual([notif["unread"] for notif in self.client.get(self.notif_url).json()], [True])
+
+        resp = self.client.post(f"{self.notif_url}read/")
+        self.assertEqual(resp.status_code, 204)
+        self.assertIsNotNone(NotificationReadState.objects.get(user=self.follower).last_notif_read)
+        # Still listed, but read
+        self.assertEqual([notif["unread"] for notif in self.client.get(self.notif_url).json()], [False])
+
+        # Only the steps created after "mark as read" are unread
+        step = self.create_step(name="Porto")
+        notifications = self.client.get(self.notif_url).json()
+        self.assertEqual(
+            [(notif["link"], notif["unread"]) for notif in notifications],
+            [(step.frontend_link, True), (old_step.frontend_link, False)],
+        )

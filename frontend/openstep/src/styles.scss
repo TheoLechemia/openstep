@@ -516,3 +516,9 @@ mat-icon {
     }
   }
 }
+
+// Notifications menu panel, wider than the default mat-menu (280px)
+.notif-menu.mat-mdc-menu-panel {
+  width: 340px;
+  max-width: calc(100vw - 24px);
+}
