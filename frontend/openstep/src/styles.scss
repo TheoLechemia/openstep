@@ -521,4 +521,6 @@ mat-icon {
 .notif-menu.mat-mdc-menu-panel {
   width: 340px;
   max-width: calc(100vw - 24px);
+  // Scrolls instead of covering the whole screen (25 notifications)
+  max-height: min(480px, 60dvh);
 }

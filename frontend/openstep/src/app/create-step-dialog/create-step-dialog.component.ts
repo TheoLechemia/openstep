@@ -1,7 +1,7 @@
 import {
   Component, Inject, AfterViewInit, OnDestroy, ViewChild, ElementRef, OnInit,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -95,6 +95,8 @@ export class CreateStepDialogComponent implements AfterViewInit, OnDestroy, OnIn
           this.mediaLegends.push(m.caption || '');
         });
       }
+    } else {
+      this.date = new Date();
     }
   }
 
@@ -250,7 +252,7 @@ export class CreateStepDialogComponent implements AfterViewInit, OnDestroy, OnIn
       },
       properties: {
         name: this.name,
-        date: this.date.toISOString().split('T')[0] + 'T12:00:00',
+        date: formatDate(this.date, 'yyyy-MM-dd', 'en-US') + 'T12:00:00',
         description: this.description,
         published: this.published,
         travel: this.data.travelId,
